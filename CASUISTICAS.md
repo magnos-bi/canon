@@ -332,6 +332,20 @@ corpus genuinamente mono-consumidor, legislar sería doctrina especulativa. **Se
 si aparece uno de verdad.** Subproducto ratificado: la verificación de copias se hace a
 nivel de CONTENIDO, no de fichero (enmienda a la regla del RAG compartido).
 
+## CAS-26 — Usábamos el 40% del formato del host (y la puerta principal era otra)
+**Estado:** **candidata** → propone una regla PROC: *gap-analysis periódico contra la
+especificación oficial de la plataforma anfitriona*.
+**Origen:** Magnos preguntó por qué sus soluciones no tenían skills; la investigación de la
+doc oficial (2026-08-02) reveló: (a) los SKILL.md existían pero en rutas que el runtime NO
+carga — funcionaban como doctrina interna sin saberlo; (b) `commands/` está marcado LEGACY
+en la doc — la puerta que creíamos principal era la secundaria; (c) el formato ofrece mucho
+más de lo usado: ~25 eventos de hooks (usábamos 2), hooks tipo prompt/agent, .mcp.json por
+plugin, tools por agente, userConfig, context:fork, tags de release…
+**Lección destilada:** la plataforma anfitriona evoluciona más rápido que la doctrina
+propia; sin una revisión periódica de su spec, se construye a mano lo que el host ya regala
+— o peor, se construye sobre lo deprecado. Candidata: revisión de la spec del host como
+tarea recurrente del Curador (¿trimestral?).
+
 ## CAS-18 — Nomenclatura divergente de frameworks
 **Estado:** destilada → CANON-FORM-003
 **Origen:** el mismo framework aparece con nombres inconsistentes: `Framework_Cognos2PBI`,
