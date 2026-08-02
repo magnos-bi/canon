@@ -436,3 +436,36 @@ Magnos:** el framework de migración Cognos se llama **`cognos-pbi`** (kebab, de
 dominio); de ese nombre **deriva el prefijo de sus agentes** (`cog-`/`cognos-`). Nombres
 canónicos del resto: **pendientes de ratificar** (p.ej. `auditorias-bi`, y el nombre del
 motor de requerimientos vs su zona de casos).
+
+## CAS-31 — La rutina: un paso determinista no es un agente (y algunos mentían con nombre de juicio)
+**Estado:** destilada → **CANON-STRUCT-010** (agente = juicio + modelo; rutina = código
+determinista, `model: none`, en `rutinas/`, lanzada por Bash), con corolario en QUAL-001,
+fila en la anatomía STRUCT-004 y punto 5 del vocabulario. Ratificada 2026-08-02.
+**Origen:** al renombrar los agentes de `cognos-pbi` (obra de FORM-001/002), Magnos preguntó
+por `contador-filas`: tiene `model: none` — *"¿al no tener modelo no es agente?"*. Y remató la
+lógica: *"si el orquestador lo ejecuta, lo ejecuta un agente (el orquestador); entonces el paso
+que corre por bash, ¿qué es?"*. El orquestador **es** un agente (la sesión principal); el script
+que lanza **no** lo es. La carpeta de agentes estaba mezclando **dos especies**: actores con
+juicio (modelo) y trozos de código determinista.
+
+**Escaneo del ecosistema (la deuda era grande):** 14 fichas declaradas como "agente" eran en
+realidad rutinas (`model: none`). El caso extremo: **auditorías-bi, 8 de 12** — es un batch de
+sondeo con una cabeza pensante encima (solo diagnostica y redacta con modelo). cognos-pbi 3
+(los dos extractores + contador), pbi-stack 3 (dos extractores + descubridor de modelo).
+fabric-stack nació limpio (0).
+
+**Filo extra — nombres que mienten:** en auditorías, `auditor_config`, `auditor_modelo`,
+`auditor_refresh` se llaman "auditor" pero tienen `model: none`. **Un auditor sin modelo no
+audita: recolecta.** El nombre mentía dos veces (ordinal + rol de juicio inexistente). El
+juicio real vive en el diagnosticador. Y varias rutinas llevan `fallback: sonnet` → **rutina
+con respaldo agéntico**: determinismo primero, agente solo si el código falla.
+
+**Decisión de Magnos:** la rutina es **categoría de primera clase del Canon** — definición,
+verbo y convención de nombre igual que el agente (compuesto, stem = verbo que dice qué hace),
+pero sin vestir roles de juicio. Y se identifica en TODOS los frameworks con su nombre canónico.
+
+**Lección:** el eje que sostiene todo el Canon es **juicio (LLM) vs determinismo (código)**;
+tenerlos sin distinguir en el mismo roster ocultaba cuánto razona de verdad cada sistema. La
+pregunta ingenua ("¿esto sin modelo qué es?") destapó una taxonomía que faltaba. El agente
+propone, el Canon dispone — y a veces el que dispone la regla es Magnos con una pregunta de tres
+palabras.

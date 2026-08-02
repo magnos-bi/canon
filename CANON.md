@@ -1,6 +1,6 @@
 # CANON — Estándar de arquitectura de frameworks agénticos
 
-> **Versión:** 1.1 · **Estado:** vivo
+> **Versión:** 1.8 · **Estado:** vivo
 >
 > Documento maestro de **El Canon**: la doctrina transversal que todo framework agéntico
 > del ecosistema debe respetar. No es una camisa de fuerza — es un estándar que se hace
@@ -119,7 +119,8 @@ al Canon le falta una regla o una condición.
   | Elemento | Rol | Nivel |
   |---|---|---|
   | Punto de entrada del **AGENTE** | Enruta + reglas transversales + "lee X antes de actuar". **En un plugin** (STRUCT-006) son `commands/` y `skills/<n>/SKILL.md`; **en un repo suelto**, `CLAUDE.md` (que se auto-carga como contexto de proyecto). | **MUST** |
-  | `agentes/` | Fuente única de la lógica de agentes (STRUCT-001). | **MUST** |
+  | `agentes/` | Fuente única de la lógica de los **agentes** (los que razonan; siempre con modelo — STRUCT-001/010). | **MUST** |
+  | `rutinas/` | Fuente de las **rutinas** deterministas (código sin modelo; el orquestador las lanza por Bash — STRUCT-010). | MUST si hay pasos deterministas |
   | `.claude/agents/` | Definiciones **generadas** que consume Claude Code (STRUCT-001/002). | **MUST** |
   | `.canon/deviations.md` | Canal de declaración de desviaciones. | **MUST** |
   | `contratos/*.schema.json` | Frontera entre etapas (CONTR-001). | MUST si pipeline multi-etapa |
@@ -252,6 +253,46 @@ al Canon le falta una regla o una condición.
   hooks, `.claude/agents`, comandos y configuración vivos; una que no resuelva es drift.
 - **Procede de:** CAS-23, CAS-28.
 
+### CANON-STRUCT-010 — Agente y rutina: el juicio lleva modelo, el determinismo es código
+- **Nivel:** MUST · **Categoría:** Estructura
+- **Condición:** todo paso del workflow de un framework.
+- **Norma:** un paso lo ejecuta **un agente** o **una rutina**, y son **especies distintas**
+  que no se confunden bajo el mismo techo:
+  - **Agente** — aporta **juicio**. SIEMPRE lleva modelo (`model: haiku|sonnet|opus|fable`).
+    El orquestador lo invoca con `Agent()`. Un "agente sin modelo" es una contradicción: si
+    no razona, no es agente.
+  - **Rutina** — aporta **determinismo**. Es **código** (`model: none`, `tipo: rutina`), sin
+    juicio; el orquestador la lanza por **Bash** (batch). Su **radio de daño vive en el Bash
+    del orquestador** que la ejecuta (BEHAV-003), no en ella — la rutina no tiene `tools`
+    propios, no es un actor.
+  - **Rutina con respaldo agéntico** — puede declarar `fallback: <tier>`: corre como código y
+    **solo si el determinismo falla** escala a un agente. Es la forma operativa de
+    "determinismo primero" (QUAL-001).
+- **Anatomía:** los agentes viven en `agentes/`, las rutinas en `rutinas/` (STRUCT-004). La
+  marca `tipo: rutina` la hace explícita: el generador la salta **por declaración**, no por
+  deducir `model: none` de casualidad.
+- **Nombre (FORM-001/002):** la rutina se nombra **igual que el agente** —
+  `{fm}-{acción}[-{objeto}]`, stem = verbo de acción— pero **no puede vestir un rol de juicio
+  que no ejerce**. `auditor`, `diagnosticador`, `verificador`, `mapeador`, `arquitecto` son
+  roles de juicio → agentes. Una rutina lleva verbos de recolección o transformación mecánica
+  (`extraer`, `contar`, `capturar`, `inventariar`, `parsear`, `recolectar`): un `auditor` sin
+  modelo no audita, **recolecta**, y se nombra por lo que hace (`recolector-config`), no por
+  el juicio que no tiene.
+- **La especie NO va en el nombre:** un prefijo `agn-`/`rut-` repetiría el error del ordinal
+  (metadato en la identidad, FORM-001) y es frágil —una rutina con respaldo puede volverse
+  agente—. La especie vive en la **carpeta** y en el campo **`tipo: agente|rutina`** del
+  frontmatter, que es donde una máquina la lee; el nombre solo dice la **función**. Notación
+  húngara descartada por la misma razón que la descarta el software moderno: el tipo ya lo da
+  el contexto, y el prefijo se pudre cuando el tipo cambia.
+- **Rationale:** meter código determinista en el roster de agentes **miente sobre cuánto
+  razona de verdad el sistema**, infla el coste percibido y esconde dónde está el juicio real.
+  Separar las especies hace **auditable la frontera juicio/determinismo** — el eje sobre el
+  que gira todo el Canon (QUAL-001).
+- **Verificación (Curador):** una ficha en `agentes/` con `model: none` es drift (es una
+  rutina mal ubicada); una ficha con stem de rol-de-juicio y `model: none` es doble drift
+  (nombre que miente + especie equivocada).
+- **Procede de:** CAS-31.
+
 ### CANON-FORM-001 — La identidad del agente es su función, no su posición
 - **Nivel:** MUST · **Categoría:** Forma
 - **Condición:** todo agente.
@@ -379,6 +420,9 @@ al Canon le falta una regla o una condición.
   LLM aporta **juicio**, no cálculo. **Prohibido iterar a ciegas** contra capturas o salidas
   — cada tipo de error tiene su validador.
 - **Rationale:** lo estático no basta, pero lo medible tampoco se deja al juicio del modelo.
+- **Corolario (especie del paso):** lo calculable es una **rutina** (`model: none`), no un
+  agente; solo el juicio lleva agente (STRUCT-010). Esta regla dice *qué* va a código; STRUCT-010
+  dice *cómo se llama y dónde vive* ese código.
 - **Procede de:** CAS-14.
 
 ### CANON-QUAL-002 — Todo bug corregido se documenta como patrón, en el momento, antes de cerrar
@@ -515,6 +559,13 @@ nunca el stem. Patrón completo: **`{fm}-{acción}[-{objeto}]`**.
    **auditor** examina transversalmente el conjunto (proceso, configuración, modelo) al
    cierre o fuera del pipeline (su producto es un informe). Si decide el paso de una fase,
    es verificador; si examina el todo, es auditor.
+5. **Agentes y rutinas comparten convención de nombre, no especie (STRUCT-010):** una
+   **rutina** (código determinista, `model: none`) se nombra con el mismo patrón
+   `{fm}-{acción}[-{objeto}]`, pero su stem es un verbo **mecánico** (`extraer`, `contar`,
+   `capturar`, `inventariar`, `parsear`, `recolectar`), nunca un rol de juicio (`auditor`,
+   `diagnosticador`, `verificador`, `mapeador`, `arquitecto` → esos son agentes). Los stems
+   `extractor`, `contador`, `capturador`, `ejecutor`, `parser` del Apéndice A son, en la
+   práctica, casi siempre **rutinas**.
 
 *La ejecución de los renames en los frameworks existentes es obra de cada fm (desviación
 declarada en tránsito); todo framework NUEVO nace ya con estos nombres.*
@@ -544,8 +595,10 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 
 ## Apéndice C — Glosario de conceptos
 
-- **Agente** — unidad de trabajo con un rol; su lógica vive en un `.md` fuente, Claude Code lo invoca desde `.claude/agents/`.
-- **Orquestador** — coordina el pipeline: lanza a los demás en orden, aplica tiers, gestiona la escalada.
+- **Agente** — paso del workflow que aporta **juicio**; SIEMPRE lleva modelo; su lógica vive en `agentes/`, Claude Code lo invoca desde `.claude/agents/` (STRUCT-010).
+- **Rutina** — paso del workflow que aporta **determinismo**: código sin modelo (`model: none`, `tipo: rutina`) que el orquestador lanza por Bash; vive en `rutinas/`. Su radio de daño está en el Bash que la ejecuta, no en ella (STRUCT-010).
+- **Rutina con respaldo agéntico** — rutina con `fallback: <tier>`: corre como código y solo escala a un agente si el determinismo falla. La forma operativa de "determinismo primero".
+- **Orquestador** — coordina el pipeline: lanza a los demás (agentes por `Agent()`, rutinas por Bash) en orden, aplica tiers, gestiona la escalada.
 - **Tier** — el modelo asignado a un agente según la dureza de su tarea.
 - **Escalada** — rehacer una tarea fallida un peldaño de modelo más arriba; si el tope falla → parada + gate humano.
 - **Contrato** — el dato con esquema que se pasa entre etapas; la frontera estable. El agente trabaja contra el contrato en disco, no contra su memoria.
@@ -585,6 +638,10 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 | 0.9 | **Primera promoción post-informe del Curador.** +STRUCT-007 (recurso transversal = fuente única — 4 síntomas independientes, una causa). +STRUCT-008 (capacidad compartida → motor + adaptadores + contrato-IR; ratifica CAS-17). Enmiendas: STRUCT-003 gana verificación de causa raíz (CAS-21 destilada); STRUCT-005 gana verificación a nivel de contenido. +`cronista` al vocabulario. Primera candidata **rechazada** (corpus mono-consumidor, CAS-25). |
 | **1.0** | **El Canon queda acotado: cero decisiones abiertas.** Vocabulario ratificado (stem = acción, objeto = calificador; `constructor-*`; `extractor-<fuente>`; `pulidor`; frontera verificador=etapa / auditor=conjunto). STRUCT-003 gana el **mecanismo de caso**: manifiesto `.canon/caso.md` (qué es, qué motor lo generó, estado, fecha). +«Caso» al glosario. Los renames en fm existentes quedan como desviación declarada en tránsito; todo fm nuevo nace con los nombres canónicos. |
 | 1.1 | **Nomenclatura de casos** (decisión de Magnos: "el nombre delata al padre"): la carpeta del caso = `{motor}.{id-caso}` — motor completo, punto como frontera, id del caso. Casos sin motor: sin prefijo (no se finge autoría). Aplicada al ecosistema entero (6 casos renombrados); resuelve de paso la colisión motor/caso de fabric-stack. Los casos viven agrupados bajo «casos/» (escala) y lo deprecado en «_cuarentena/». |
+| 1.2–1.5 | Casos bajo `casos/` y deprecado en `_cuarentena/` (1.2); skills como puerta de invocación por lenguaje natural (1.3); esteroides del gap-analysis contra la spec del host — RAG que viaja con el plugin, hooks SessionStart auto-limitados, tags de release (1.4–1.5). |
+| 1.6 | **Auditoría de completitud del banco.** +STRUCT-009 (cero rutas absolutas en artefactos vivos), +BEHAV-003 (radio de daño: cada agente declara `tools`), +PROC-003 (revisión periódica de la spec del host); cláusulas de estándar-de-hook (QUAL-003), skill-es-la-puerta (STRUCT-006) y MCP-en-el-plugin (STRUCT-007). Origen: CAS-26/28/29. |
+| 1.7 | **Corolario de escisión en FORM-002** (CAS-30, circuito ascendente desde fabric-stack): dos agentes del mismo rol escinden si difieren en radio de daño/`tools`, tipo de artefacto o candados; se unifican si coinciden en los tres. |
+| **1.8** | **La rutina entra al Canon como especie de primera clase.** +STRUCT-010 (agente = juicio + modelo; rutina = código determinista `model: none` en `rutinas/`, lanzada por Bash; su radio de daño vive en el Bash del orquestador; forma con `fallback` agéntico). Corolario en QUAL-001, fila en la anatomía STRUCT-004, punto 5 del vocabulario (la rutina no viste rol de juicio: un `auditor` sin modelo es `recolector`), glosario. **Alinea el número de doctrina con el del plugin** (venía arrastrando 1.1 mientras el texto ya iba por 1.7). Origen: CAS-31. |
 
 > **Circuito ascendente:** una casuística nueva bien documentada es candidata a destilarse
 > en principio. La promoción se registra aquí con su `CAS-xx` de origen. El framework

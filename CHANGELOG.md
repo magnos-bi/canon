@@ -1,4 +1,12 @@
 # Changelog — canon
+## 1.8.0 (2026-08-02)
+- **La rutina entra como especie de primera clase (STRUCT-010).** Un paso del workflow lo ejecuta un agente (juicio, siempre con modelo) o una rutina (codigo determinista, `model: none`, en `rutinas/`, lanzada por Bash; su radio de dano vive en el Bash del orquestador). Forma con `fallback` agentico (determinismo primero).
+  - Corolario en QUAL-001, fila en la anatomia STRUCT-004, punto 5 del vocabulario (una rutina no viste rol de juicio: un `auditor` sin modelo es un `recolector`), entradas de glosario.
+  - **La especie no va en el nombre** (nada de `agn-`/`rut-`): repetiria el error del ordinal y es fragil (una rutina con respaldo puede volverse agente). Vive en la carpeta y en `tipo: agente|rutina`. Notacion hungara descartada.
+  - Origen: CAS-31 (una pregunta de Magnos al renombrar cognos-pbi: "esto sin modelo, ¿que es?"). Escaneo: 14 fichas eran rutinas disfrazadas de agente (auditorias-bi 8/12).
+- **Alinea el numero de doctrina con el del plugin:** el encabezado de CANON.md arrastraba 1.1 mientras el texto ya iba por 1.7; tabla de versiones completada (1.2-1.7).
+## 1.7.0 (2026-08-02)
+- **Corolario de escision en FORM-002 (CAS-30).** Dos agentes del mismo rol escinden si difieren en radio de dano/tools, tipo de artefacto o candados; se unifican si coinciden en los tres. El discriminador (BEHAV-003) ya era MUST. Circuito ascendente desde fabric-stack.
 ## 1.6.0 (2026-08-02)
 - Auditoria de completitud del banco de casuisticas (peticion de Magnos). Canonizadas 3 reglas nuevas y 3 clausulas:
   - STRUCT-009: cero rutas absolutas en artefactos vivos (una ruta muerta en un hook = enforcement en silencio).
