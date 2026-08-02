@@ -1,6 +1,6 @@
 # CANON — Estándar de arquitectura de frameworks agénticos
 
-> **Versión:** 1.0 · **Estado:** vivo
+> **Versión:** 1.1 · **Estado:** vivo
 >
 > Documento maestro de **El Canon**: la doctrina transversal que todo framework agéntico
 > del ecosistema debe respetar. No es una camisa de fuerza — es un estándar que se hace
@@ -91,6 +91,13 @@ al Canon le falta una regla o una condición.
   declara: qué es, **qué motor lo generó** (plugin@versión, o `pre-canon` si nació antes
   del estándar), su estado (`activo` / `cerrado` / `entregado`) y la fecha. Un caso sin
   manifiesto es inclasificable para el Curador.
+- **Nomenclatura del caso:** la carpeta del caso se llama **`{motor}.{id-caso}`** — el
+  nombre COMPLETO del motor (nunca abreviado, misma regla que FORM-002), un **punto** como
+  frontera (el motor ya lleva guiones; el punto espeja el namespace de plugins
+  `motor:comando`), y el identificador del caso (código de proyecto o kebab descriptivo).
+  Ej.: un caso `S103` del motor `cognos-pbi` vive en `cognos-pbi.S103`. Un caso **sin
+  motor** (artefacto manual) conserva su nombre descriptivo sin prefijo — no se finge
+  autoría; su manifiesto declara la relación con el caso al que sirve.
 - **Rationale:** la copia embebida del motor dentro de cada caso es una fuente de drift
   físico — cada caso diverge sin decisión consciente.
 - **Verificación (Curador):** no basta con detectar las copias — hay que buscar la
@@ -489,6 +496,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 | 0.8 | **Corrige STRUCT-004** (CAS-20): el punto de entrada del agente depende del empaquetado — `commands/`+`skills/` en plugin, `CLAUDE.md` en repo suelto; un `CLAUDE.md` en la raíz de un plugin **no se auto-carga**. Resuelve la contradicción STRUCT-004 ↔ STRUCT-006. +CAS-21 (*candidata*): la copia embebida del motor la ordena el propio orquestador. |
 | 0.9 | **Primera promoción post-informe del Curador.** +STRUCT-007 (recurso transversal = fuente única — 4 síntomas independientes, una causa). +STRUCT-008 (capacidad compartida → motor + adaptadores + contrato-IR; ratifica CAS-17). Enmiendas: STRUCT-003 gana verificación de causa raíz (CAS-21 destilada); STRUCT-005 gana verificación a nivel de contenido. +`cronista` al vocabulario. Primera candidata **rechazada** (corpus mono-consumidor, CAS-25). |
 | **1.0** | **El Canon queda acotado: cero decisiones abiertas.** Vocabulario ratificado (stem = acción, objeto = calificador; `constructor-*`; `extractor-<fuente>`; `pulidor`; frontera verificador=etapa / auditor=conjunto). STRUCT-003 gana el **mecanismo de caso**: manifiesto `.canon/caso.md` (qué es, qué motor lo generó, estado, fecha). +«Caso» al glosario. Los renames en fm existentes quedan como desviación declarada en tránsito; todo fm nuevo nace con los nombres canónicos. |
+| 1.1 | **Nomenclatura de casos** (decisión de Magnos: "el nombre delata al padre"): la carpeta del caso = `{motor}.{id-caso}` — motor completo, punto como frontera, id del caso. Casos sin motor: sin prefijo (no se finge autoría). Aplicada al ecosistema entero (6 casos renombrados); resuelve de paso la colisión motor/caso de fabric-stack. |
 
 > **Circuito ascendente:** una casuística nueva bien documentada es candidata a destilarse
 > en principio. La promoción se registra aquí con su `CAS-xx` de origen. El framework
