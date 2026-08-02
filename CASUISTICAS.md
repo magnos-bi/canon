@@ -396,8 +396,10 @@ tiene cuatro obligaciones no obvias — UTF-8 en stdio, salida al humano por `sy
 auto-limitarse a su ámbito, y ser fallo-seguro. Todas descubiertas probando como usuario real.
 
 ## CAS-30 — El primer recién nacido del Canon expuso un hueco: ¿cuándo dos objetos próximos son dos agentes?
-**Estado:** **candidata** → propone una **condición de escisión** para FORM-002 (corolario
-mecanismo≠agente), anclada a BEHAV-003.
+**Estado:** destilada → **CANON-FORM-002 (corolario: condición de escisión)**, ratificada
+2026-08-02: dos agentes del mismo rol se escinden si difieren en tools/artefacto/candados;
+el discriminador ya es MUST (BEHAV-003). Resuelve también el eje del calificador (el nombre
+apunta al eje saliente — capa, artefacto, tecnología o fuente).
 **Origen:** `fabric-stack`, primer motor construido DESDE el Canon (circuito descendente,
 2026-08-02). Tanto el constructor como el Curador chocaron con la misma ambigüedad:
 `constructor-bronze` vs `constructor-silver` comparten rol (transformación Spark en el

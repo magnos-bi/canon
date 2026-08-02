@@ -287,7 +287,18 @@ al Canon le falta una regla o una condición.
   contrato) es un **recurso**, no un agente: si sirve a más de un framework, va a la capa
   compartida (STRUCT-007) y, si es la misma capacidad de construcción, al motor compartido
   (STRUCT-008).
-- **Procede de:** CAS-05, CAS-06, CAS-13, CAS-27.
+- **Condición de escisión (cuándo dos objetos próximos son dos agentes):** dos agentes del
+  mismo rol se **escinden** si difieren en al menos uno de estos tres ejes; se **unifican**
+  en uno solo (con parámetro) si coinciden en los tres:
+  1. **Radio de daño** — distintos `tools` (BEHAV-003). Unificar dos que necesitan
+     herramientas distintas **ensancharía el radio** del que menos necesita — prohibido.
+  2. **Tipo de artefacto** que producen (p.ej. uno emite pipelines, otro notebooks).
+  3. **Candados** que aplican (patrones/validadores disjuntos).
+  El **discriminador ya es MUST**: si respetar BEHAV-003 obliga a `tools` distintos, ya hay
+  dos agentes. El **calificador del nombre** (`constructor-{qué}`) nombra el eje que los
+  distingue — artefacto, capa/fase, tecnología o fuente, el que sea saliente — no está atado
+  a "artefacto" (los ejemplos `constructor-tablas`/`-py` son casos, no la definición).
+- **Procede de:** CAS-05, CAS-06, CAS-13, CAS-27, CAS-30.
 
 ### CANON-FORM-003 — Nomenclatura del framework
 - **Nivel:** MUST · **Categoría:** Forma
