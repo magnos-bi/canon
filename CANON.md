@@ -185,7 +185,12 @@ al Canon le falta una regla o una condición.
   y la capa de agentes (`agents/` nativo en vez de fuente + `.claude/agents/` generado).
 - **Alcance:** el plugin empaqueta la **lógica**; el **entorno** (Docker, BDs, servicios)
   queda fuera y se documenta aparte.
-- **Procede de:** CAS-13.
+- **Puerta principal = skill, no comando (SHOULD):** un framework-plugin **expone una skill**
+  (`skills/<acción>/SKILL.md`, con la `description` de disparo por lenguaje natural) como
+  puerta primaria — es lo que el modelo dispara solo cuando la petición del usuario encaja.
+  El comando (`commands/`) es la puerta **explícita** (el humano lo invoca) y, según la doc
+  oficial, formato **legacy**: complementa a la skill, no la sustituye.
+- **Procede de:** CAS-13, CAS-26.
 
 ### CANON-STRUCT-007 — Recurso transversal = fuente única: se consume, no se copia
 - **Nivel:** MUST · **Categoría:** Estructura
@@ -198,6 +203,10 @@ al Canon le falta una regla o una condición.
 - **Casos particulares ya legislados:** la lógica de agentes (STRUCT-001), el conocimiento
   extenso (STRUCT-005) y la doctrina de consumo de la capa compartida (dev-tools por ruta
   hermana; candados de runtime por plugin instalado global).
+- **Recurso servido por MCP:** su servidor se **declara en el `.mcp.json` del plugin que lo
+  provee** (la capa compartida), no en la configuración de usuario a mano. Instalar el plugin
+  = tener el recurso, en cualquier máquina; el lanzador resuelve la ubicación real (variable
+  de entorno con *fallback*). Aplicado al RAG `reglas-bi` en `core/` (2026-08-02).
 - **Rationale:** el mismo defecto apareció **cuatro veces por caminos independientes** —
   telemetría triplicada, generador duplicado (con el mismo bug en ambas copias), candado de
   validación presente en un solo framework, y normas de plataforma copiadas a mano que
@@ -224,6 +233,24 @@ al Canon le falta una regla o una condición.
   mismo. La palanca es el contrato: si las fuentes producen el mismo esquema, el back-end
   se comparte gratis.
 - **Procede de:** CAS-17.
+
+### CANON-STRUCT-009 — Cero rutas absolutas en artefactos vivos
+- **Nivel:** MUST · **Categoría:** Estructura
+- **Condición:** todo artefacto que un sistema **ejecuta o carga** — hooks, definiciones de
+  agente, comandos, scripts, configuración, manifiestos.
+- **Norma:** una ruta a otro punto del ecosistema se expresa **relativa o derivada**, nunca
+  absoluta hardcodeada. Mecanismos según el consumidor: `${CLAUDE_PLUGIN_ROOT}` (dentro de un
+  plugin), `$CLAUDE_PROJECT_DIR` (relativa al proyecto), derivar de `__file__`/de la
+  ubicación del propio fichero (scripts), o el payload del evento (hooks). Una variable de
+  entorno con *fallback* cubre el recurso que vive fuera del árbol.
+- **Rationale:** una ruta absoluta es **deuda latente que no molesta hasta que algo se
+  mueve** — y las operaciones estructurales (renombrar, mover, empaquetar, instalar) la
+  cobran de golpe. Peor: una ruta muerta **en un hook** desactiva el candado **en silencio**
+  (el enforcement desaparece sin error). Este defecto se repitió en media docena de sitios
+  durante un solo rename.
+- **Verificación (Curador):** grep de rutas absolutas (`C:\`, `/home/`, `/c/Users`…) en
+  hooks, `.claude/agents`, comandos y configuración vivos; una que no resuelva es drift.
+- **Procede de:** CAS-23, CAS-28.
 
 ### CANON-FORM-001 — La identidad del agente es su función, no su posición
 - **Nivel:** MUST · **Categoría:** Forma
@@ -311,6 +338,19 @@ al Canon le falta una regla o una condición.
   hace falta), con trazabilidad.
 - **Procede de:** CAS-11.
 
+### CANON-BEHAV-003 — Radio de daño: cada agente declara sus `tools` (mínimo privilegio)
+- **Nivel:** MUST · **Categoría:** Comportamiento
+- **Condición:** todo agente.
+- **Norma:** cada agente declara en el front-matter las **herramientas exactas** que su
+  función necesita (`tools:`). El que **no ejecuta nada NO lleva `Bash`**; el que construye,
+  mide o corre gates lo lleva, y para él la red es el gate, no la puerta.
+- **Rationale:** los hooks se disparan por HERRAMIENTA. Un agente con `Bash` puede escribir
+  por `open().write()` **sin pasar por Write/Edit** — y ningún hook lo ve. Acotar `tools` es
+  la **única mitigación real** de esa grieta: quien no puede ejecutar, no puede escaparse de
+  los candados. Perder el `tools` (p.ej. un frontmatter que no parsea) es perder esa
+  protección en silencio.
+- **Procede de:** CAS-22 *(el bug que borraba el `tools`; origen del patrón: odoo-req)*.
+
 ### CANON-CONTR-001 — Contratos-como-frontera entre etapas; contrato aprobado = inmutable
 - **Nivel:** MUST · **Categoría:** Contratos
 - **Condición:** todo traspaso entre etapas/agentes de un pipeline.
@@ -350,8 +390,18 @@ al Canon le falta una regla o una condición.
   - **Hook** — disparador **automático** ante una acción (escritura, commit) que **bloquea**
     si la norma no se cumple, con el **delta exacto** en el mensaje.
   - Un bloqueo **no se esquiva: se corrige**. El humano **nunca** es el canal de detección.
+- **Estándar de hook (obligatorio para todo hook del ecosistema):**
+  1. **UTF-8 en stdio** siempre (Windows arranca en cp1252; un acento o un emoji mata el
+     hook en silencio). `reconfigure(encoding="utf-8")` al inicio.
+  2. **Salida al humano por `systemMessage`** (JSON del hook); el stdout plano solo alimenta
+     el contexto del agente y **no se ve en pantalla**. Contexto para el agente →
+     `additionalContext`.
+  3. **Auto-limitado:** un hook global actúa solo en su ámbito y **calla fuera** (exit 0 sin
+     salida) — un hook que molesta donde no toca es ruido.
+  4. **Fallo-seguro:** un hook informativo **jamás** rompe el arranque; ante excepción o
+     binario ausente, avisa y sale 0. (Un hook *bloqueante* sí bloquea — con delta exacto.)
 - **Rationale:** los consejos se saltan; una regla sin candado se incumple tarde o temprano.
-- **Procede de:** CAS-09.
+- **Procede de:** CAS-09, CAS-29.
 
 ### CANON-QUAL-004 — El validador oficial de la plataforma manda; validar es parsear, no inspeccionar
 - **Nivel:** MUST · **Categoría:** Calidad
@@ -389,6 +439,19 @@ al Canon le falta una regla o una condición.
   bloque convierte una bisección en dos comandos (ver BEHAV-001).
 - **Rationale:** trazabilidad del porqué y red de seguridad para revertir.
 - **Procede de:** CAS-11.
+
+### CANON-PROC-003 — Revisión periódica de la especificación del host
+- **Nivel:** SHOULD · **Categoría:** Proceso
+- **Condición:** el ecosistema se apoya en una plataforma anfitriona (Claude Code) que
+  evoluciona por su cuenta.
+- **Norma:** el **Curador** revisa periódicamente la spec oficial del host y reporta el
+  **desajuste**: capacidades nuevas que se están construyendo a mano, y —más grave— doctrina
+  propia apoyada en formato **deprecado**. Es un gap-analysis, no una obligación de adoptar
+  todo.
+- **Rationale:** la plataforma evoluciona más rápido que la doctrina propia. Sin esta
+  revisión se descubrió que se usaba ~40% del formato, que los `SKILL.md` estaban en rutas
+  que el runtime no carga, y que la puerta que se creía principal (`commands/`) era legacy.
+- **Procede de:** CAS-26.
 
 ---
 

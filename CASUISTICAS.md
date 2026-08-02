@@ -267,8 +267,8 @@ compartida (STRUCT-001), el fix habría sido uno, no dos.
 
 ## CAS-21 — La copia embebida del motor la ordena el propio orquestador
 **Estado:** destilada → enmienda a **CANON-STRUCT-003** (ratificada 2026-08-02: el Curador
-busca la instrucción que ordena la copia, no solo sus síntomas). Fix pendiente en el fm:
-actualizar el PASO 0 del orquestador de cognos-pbi.
+busca la instrucción que ordena la copia, no solo sus síntomas). Fix aplicado: el PASO 0 del
+orquestador de cognos-pbi ya no copia el kit — escribe el manifiesto del caso.
 **Origen:** el PASO 0 de `00_orquestador.md` de cognos-pbi instruye literalmente *"copia el
 kit completo (normas, 03_Agentes, contratos, decisiones, scripts, configurador,
 referencias)"* al workspace del proyecto. **Ese es el mecanismo** que produjo la copia
@@ -333,8 +333,8 @@ si aparece uno de verdad.** Subproducto ratificado: la verificación de copias s
 nivel de CONTENIDO, no de fichero (enmienda a la regla del RAG compartido).
 
 ## CAS-26 — Usábamos el 40% del formato del host (y la puerta principal era otra)
-**Estado:** **candidata** → propone una regla PROC: *gap-analysis periódico contra la
-especificación oficial de la plataforma anfitriona*.
+**Estado:** destilada → **CANON-PROC-003** (revisión periódica de la spec del host) y
+**CANON-STRUCT-006** (cláusula: la skill es la puerta principal; commands es legacy).
 **Origen:** Magnos preguntó por qué sus soluciones no tenían skills; la investigación de la
 doc oficial (2026-08-02) reveló: (a) los SKILL.md existían pero en rutas que el runtime NO
 carga — funcionaban como doctrina interna sin saberlo; (b) `commands/` está marcado LEGACY
@@ -367,6 +367,33 @@ permite, con el marcador `PERMITIR_TMDL_DISCO` que crea el humano.
 promover al motor la capacidad que un caso demostró (con rutas relativas), en vez de dejarla
 como scaffold huérfano por caso. Pendiente: extraer `_scaffold/gen_*.py` a un scaffolder del
 motor (`scripts/`), parametrizado y sin rutas absolutas.
+
+## CAS-28 — El rename como detector de rutas absolutas muertas (enforcement en silencio)
+**Estado:** destilada → **CANON-STRUCT-009** (cero rutas absolutas en artefactos vivos)
+**Origen:** el rename del ecosistema (`AI_BI`→`magnos-bi`) y de sus carpetas destapó rutas
+absolutas hardcodeadas en media docena de sitios, TODAS latentes hasta que algo se movió:
+`embedders.py` (config que consume el MCP en runtime) con la raíz clavada; los **3 hooks de
+auditorias-bi** apuntando a la carpeta vieja → quedaron MUERTOS, es decir el enforcement
+**desactivado en silencio** (sin error, los candados simplemente dejaron de disparar); el
+comando `/reset-intento`; los punteros de requerimientos; una referencia relativa muerta en
+`telemetria.py`. El barrido de verificación (6 auditores) confirmó cero funcionales tras
+arreglarlas. **Lección destilada:** una ruta absoluta es deuda que no molesta hasta que algo
+se mueve; renombrar/mover/empaquetar/instalar la cobran de golpe. Y una ruta muerta EN UN
+HOOK es lo peor: quita el candado sin avisar. Refuerza y complementa el coste medido de
+CAS-23 (los 916 MB del empaquetado).
+
+## CAS-29 — Estándar de hooks: el saludo invisible, el emoji asesino y el cd que no disparaba
+**Estado:** destilada → **CANON-QUAL-003** (cláusula "estándar de hook")
+**Origen:** montar el hook de bienvenida del ecosistema destapó, uno tras otro, tres modos
+de fallo silencioso de los hooks en Claude Code + Windows: (a) el stdout plano de
+SessionStart **alimenta el contexto del agente pero NO se ve en pantalla** — el humano no
+recibía saludo aunque el agente sí; se arregla emitiendo JSON con `systemMessage`; (b) al
+meter un emoji, el hook **murió** porque Windows arranca en cp1252 (hay que forzar UTF-8 en
+stdio — la misma trampa ya vista con `claude.CMD` y con los JSON acentuados); (c) SessionStart
+solo dispara al ARRANCAR: un `cd` posterior al ecosistema no relanzaba nada → se cableó
+también `CwdChanged`, leyendo el cwd del payload del evento. **Lección destilada:** un hook
+tiene cuatro obligaciones no obvias — UTF-8 en stdio, salida al humano por `systemMessage`,
+auto-limitarse a su ámbito, y ser fallo-seguro. Todas descubiertas probando como usuario real.
 
 ## CAS-18 — Nomenclatura divergente de frameworks
 **Estado:** destilada → CANON-FORM-003
