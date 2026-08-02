@@ -250,7 +250,17 @@ al Canon le falta una regla o una condición.
   se empaqueta como plugin, **el namespace del plugin ya provee el prefijo** de forma nativa.
 - **Rationale:** un `extractor` debe llamarse `extractor` en todos los fm; así se razona
   sobre roles, no sobre nombres accidentales.
-- **Procede de:** CAS-05, CAS-06, CAS-13.
+- **Corolario (mecanismo ≠ agente):** una variación en el **mecanismo** con que un rol
+  entrega su función —construir el modelo por conexión viva o escribiéndolo en disco,
+  extraer de una fuente u otra, entregar a un destino existente o crearlo desde cero— es un
+  **modo** del agente existente (un parámetro de su tarea), **no un agente nuevo**. Un
+  `constructor-en-disco` nombraría el "cómo" (que envejece) y multiplicaría agentes que
+  hacen lo mismo. Un agente nuevo se justifica **solo por una función nueva**. La
+  herramienta que ese modo necesita (p.ej. un scaffolder que emite el artefacto desde el
+  contrato) es un **recurso**, no un agente: si sirve a más de un framework, va a la capa
+  compartida (STRUCT-007) y, si es la misma capacidad de construcción, al motor compartido
+  (STRUCT-008).
+- **Procede de:** CAS-05, CAS-06, CAS-13, CAS-27.
 
 ### CANON-FORM-003 — Nomenclatura del framework
 - **Nivel:** MUST · **Categoría:** Forma

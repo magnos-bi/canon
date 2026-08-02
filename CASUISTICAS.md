@@ -347,9 +347,11 @@ propia; sin una revisión periódica de su spec, se construye a mano lo que el h
 tarea recurrente del Curador (¿trimestral?).
 
 ## CAS-27 — La capacidad "construir desde cero" existía y estaba probada, pero no sistematizada
-**Estado:** **candidata** → propone una regla STRUCT: *una capacidad demostrada en un caso
-(scripts ad-hoc en su `_scaffold/`) que sirve a futuros casos se PROMUEVE al motor — no se
-re-improvisa por caso*.
+**Estado:** destilada → **CANON-FORM-002 (corolario: mecanismo ≠ agente)** para la pregunta
+"¿agente dedicado o tarea de uno existente?" (respuesta: MODO de los constructores, no agente
+nuevo); y → **CANON-STRUCT-008** (motor compartido) para dónde vive el scaffolder. La
+*ejecución* —extraer `_scaffold/gen_*.py` al motor/back-end compartido, parametrizado y con
+rutas relativas— queda como obra pendiente, no como regla.
 **Origen:** Magnos pidió que el motor de requerimientos ofrezca construir el PBIP desde cero
 cuando no hay Desktop destino. Verificación del caso `pbi-stack.control-documental-sgc`
 (2026-07-14): **el agente SÍ lo hizo** — `_scaffold/gen_modelo.py`+`gen_datos_ejemplo.py`+
