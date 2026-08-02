@@ -395,6 +395,36 @@ también `CwdChanged`, leyendo el cwd del payload del evento. **Lección destila
 tiene cuatro obligaciones no obvias — UTF-8 en stdio, salida al humano por `systemMessage`,
 auto-limitarse a su ámbito, y ser fallo-seguro. Todas descubiertas probando como usuario real.
 
+## CAS-30 — El primer recién nacido del Canon expuso un hueco: ¿cuándo dos objetos próximos son dos agentes?
+**Estado:** **candidata** → propone una **condición de escisión** para FORM-002 (corolario
+mecanismo≠agente), anclada a BEHAV-003.
+**Origen:** `fabric-stack`, primer motor construido DESDE el Canon (circuito descendente,
+2026-08-02). Tanto el constructor como el Curador chocaron con la misma ambigüedad:
+`constructor-bronze` vs `constructor-silver` comparten rol (transformación Spark en el
+Lakehouse) y difieren solo por la **capa**. El corolario de FORM-002 distingue *mecanismo*
+(un modo, no agente nuevo) de *objeto* (`constructor-{qué}` sí admite agentes distintos) —
+pero **no da criterio** para cuándo dos objetos tan próximos (dos capas del mismo motor)
+deben ser **dos agentes** o **un agente con parámetro `capa`**.
+
+**Resolución del Curador (más fuerte que la del constructor):** el argumento "son capas
+distintas = el qué" es débil y circular. El de verdad: los dos agentes divergen en **tres
+ejes**, y unificarlos violaría reglas ya MUST — (a) **radio de daño** (bronze lleva
+`postgres.query`, silver no; unificar ensancharía el radio en corridas Silver, prohibido por
+BEHAV-003); (b) **tipo de artefacto** (bronze emite pipelines, silver notebooks); (c)
+**candados disjuntos** (patrones distintos). Regla propuesta: *dos agentes del mismo rol se
+escinden si difieren en tools/radio de daño, tipo de artefacto o candados; se unifican solo
+si coinciden los tres.* Lo elegante: **el test ya está latente en el Canon — BEHAV-003 es el
+discriminador** — solo falta conectarlo a la pregunta agente-vs-modo.
+
+**Segunda ambigüedad hermana:** el Canon ejemplifica `constructor-{qué}` por **artefacto**
+(`constructor-py`/`owl`/`tablas`), pero fabric-stack calificó por **capa** (bronze/silver/
+gold). El Canon **no adjudica el eje del calificador** (fase/capa vs artefacto). Pendiente de
+ratificar.
+
+**Lección:** el circuito descendente cumplió su promesa doble — nació un motor conforme (11/0
+drift) Y el nacimiento **destapó un hueco real del Canon** que la arqueología no había visto.
+La constitución aprende construyendo, no solo mirando atrás.
+
 ## CAS-18 — Nomenclatura divergente de frameworks
 **Estado:** destilada → CANON-FORM-003
 **Origen:** el mismo framework aparece con nombres inconsistentes: `Framework_Cognos2PBI`,
