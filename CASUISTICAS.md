@@ -1,0 +1,318 @@
+# CASUISTICAS — banco de experiencia del ecosistema
+
+> **Qué es esto.** El registro de los **casos reales** de los que se destilaron los
+> principios generales del [`CANON.md`](CANON.md). Aquí SÍ se documenta lo específico:
+> frameworks concretos, rutas, parámetros exactos, lo que pasó de verdad.
+>
+> **No viaja con el Canon.** El `CANON.md` es general y portable; este fichero es la
+> materia prima local. Relación: **casuística → destilación → principio general**. Cada
+> entrada tiene un ID `CAS-xx` al que las reglas del Canon apuntan con `Procede de:`.
+>
+> **Cómo crece.** Cuando un framework descubre algo por necesidad (un bug, una trampa, un
+> patrón que funciona), se anota aquí como caso. Si el caso se repite o generaliza, se
+> **destila** en una regla del Canon (o refina una existente).
+
+## Ciclo de vida de una casuística
+
+`CASUISTICAS` recoge los casos de los distintos fm y **sugiere** institucionalizarlos; el
+Canon (la constitución) **dispone**. La promoción es acto deliberado, no automático: el
+framework propone, el Canon ratifica. Cada caso declara su **`Estado:`** en ese circuito:
+
+- **`candidata`** — propone una regla nueva; **pendiente de ratificar** en el Canon. *(Aquí
+  aterriza el drift declarado y repetido en varios fm — la señal de regla faltante.)*
+- **`destilada`** — ya institucionalizada → apunta a la regla del Canon (`CANON-xxx`).
+- **`local`** — se queda como caso de su framework; no generaliza (no toca el Canon).
+- **`rechazada`** — evaluada y **no** elevada, con motivo *(para no re-proponerla en bucle)*.
+
+Transiciones: `candidata → (ratifica) destilada` · `candidata → (rechaza) local | rechazada`.
+El Curador audita el circuito (p.ej. "¿hay candidatas repetidas sin resolver?").
+
+---
+
+## CAS-01 — «Sonda Mínima»: bisección cuando el error persiste y los gates están en verde
+**Estado:** destilada → CANON-BEHAV-001
+**Origen:** `pbi-stack/normas/patrones.md` → **P66** (nombre oficial de Magnos), método con
+el que se halló P65.
+
+**Texto literal a conservar (no reconstruir de memoria):**
+> **P66 · «SONDA MÍNIMA» — protocolo de bisección cuando un error persiste y los gates
+> están en verde.** *DISPARADOR (regla dura):* al **TERCER intento fallido** de corregir el
+> MISMO síntoma — o a la SEGUNDA sonda P60 en ROTO sin ningún validador en rojo — queda
+> PROHIBIDO seguir reintentando o teorizando: se entra en Sonda Mínima y cada intento se
+> registra en telemetría con `--intento`. El protocolo, un solo factor por ciclo
+> cerrar→purgar(P57)→abrir→sonda(P60): **(1) Aislar el archivo** — quitar visuales por
+> mitades hasta que el estado SANO/ROTO discrimine UN visual; si dos archivos están
+> contaminados, el "bueno conocido" también falla acompañado, cada prueba varía UN factor.
+> **(2) Exonerar el contenido** — sonda mínima con el MISMO visualType: spec trivial →
+> +transforms → +proyecciones reales → +spec real completo → +tamaño/posición reales →
+> +visualContainerObjects reales; cada escalón que pasa exonera esa pieza. **(3) Lo que
+> quede es el culpable** — cuando la sonda es estructuralmente idéntica al visual que falla
+> y carga, la diferencia restante ES la causa; el diff final debe ser del árbol COMPLETO de
+> claves. **(4) Institucionalizar** — la clave/estructura culpable va al candado del
+> catálogo correspondiente (P62) y el caso a patrones.md; una bisección que no deja candado
+> se repetirá. *Controles:* re-verificar el estado SANO de control a mitad de bisección;
+> consultar la DMV `$SYSTEM.DISCOVER_COMMANDS` en ROTO (motor ocioso = fallo de documento,
+> consulta colgada = fallo de datos). *Coste real del caso P65: 11 ciclos ≈ 25 min.*
+
+Complementos operativos: **P60** (sonda de salud tras cada apertura/reload) y **P57** (purga
+de AutoRecovery). El caso P65 que lo originó: `sortDefinition` en un visual Deneb tumbaba el
+reporte entero sin dejar Frown ni rastro.
+
+---
+
+## CAS-02 — El motor duplicado dentro del caso
+**Estado:** destilada → CANON-STRUCT-003
+**Origen:** `S103/01-cognos-to-pbi-agent` es una **copia embebida** de
+`Framework_Cognos2PBI/01-cognos-to-pbi-agent`. Cada caso de migración se llevó su fotocopia
+del motor → divergen sin decisión consciente.
+
+## CAS-03 — Motor y casos mezclados en un mismo repo
+**Estado:** destilada → CANON-STRUCT-003
+**Origen:** `requerimientos/` contiene el engine **y** los casos cerrados `2026-07_*`. Debe
+partirse: engine a `frameworks/`, casos a un repo de archivo.
+
+## CAS-04 — Puntero vs inline en la definición generada
+**Estado:** destilada → CANON-STRUCT-001, CANON-STRUCT-002
+**Origen:** los dos fleets compilan `.claude/agents/` desde una fuente única con
+`generar_subagentes.py`. `pbi-stack` emite un **stub-puntero** ("lee tus instrucciones en
+`…/03_agentes/NN.md`"); `odoo-req` emite **inline** (preámbulo + doctrina completa). Fuente
+única ya cumplida por ambos (STRUCT-001); inline gana por fiabilidad de entrega (STRUCT-002,
+migrar el puntero de pbi-stack). El stub de pbi-stack declara él mismo el motivo anti-deriva
+("la única fuente de verdad es el `.md` del framework").
+
+## CAS-05 — Divergencia de nomenclatura de agentes
+**Estado:** destilada → CANON-FORM-001, CANON-FORM-002
+**Origen:** orquestador = `00_orquestador` (S103, odoo-req, pbi-stack) vs `A0_orquestador`
+(AuditoriasBI); `inventariador` = `04` en pbi-stack pero `02` en odoo-req; normas =
+`MIGRATION_PATTERNS.md` (~40 "Patrón NN") vs `patrones.md` (P01–P16).
+
+## CAS-06 — La capa `.claude/agents/` ya convergió con prefijo
+**Estado:** destilada → CANON-FORM-002
+**Origen:** las definiciones generadas usan `{prefijo}-{NN}-{funcion-kebab}`: `cog-`, `req-`,
+`aud-`, `odoo-`. Es el patrón ya realizado, con prefijo de proyecto.
+
+## CAS-07 — Divergencia del punto de entrada
+**Estado:** destilada → CANON-STRUCT-004
+**Origen:** tabla de enrutado de `AI_BI/CLAUDE.md` — se entra por `CLAUDE.md`
+(Cognos2PBI/requerimientos/odoo-req), por `SKILL.md` (AuditoriasBI) o por `README.md`
+(pbi-stack); AuditoriasBI y pbi-stack no tienen `CLAUDE.md` a nivel raíz.
+
+## CAS-08 — El RAG compartido: `pbi-core`
+**Estado:** destilada → CANON-STRUCT-005
+**Origen:** `pbi-core` = base de conocimiento consumible por RAG (Cognos2PBI · pbi-stack ·
+AuditoriasBI). **1.996 reglas** en `reglas/*.jsonl` (fuente de verdad versionable, 4
+dominios), índice **ChromaDB** embebido regenerable (gitignored), servidor MCP
+`reglas_bi_mcp.py` (`buscar_reglas`/`estado_reglas`), embedder por dominio. Copyright:
+reglas parafraseadas de libros protegidos, PDFs nunca versionados, repo privado. Deriva
+detectada: `pbi-stack/conocimiento` **duplica** reglas de pbi-core.
+
+## CAS-09 — Hooks bloqueantes y gate G0
+**Estado:** destilada → CANON-QUAL-003
+**Origen:** `odoo-req` impone por **hooks** que bloquean (`addons-prod/` solo-lectura,
+producción intocable, "no código sin inventario", contrato inmutable) + gate `G0`
+(`validar_pipeline.py`, veredictos VERDE/PARCIAL/RECHAZADO). `pbi-stack` tiene candados por
+patrón (`validar_instancia_p49.py`). Motivo vivido: `pylint-odoo` dio 9,38/10 con un fallo
+de seguridad y otro de rendimiento dentro — lo estático no basta.
+
+## CAS-10 — Documentar el patrón en el momento, no al cierre
+**Estado:** destilada → CANON-QUAL-002
+**Origen:** `pbi-stack/normas/patrones.md` R0 «REGLA MADRE» — documentar cada fix
+*inmediatamente*, con el detalle fresco; batchear al cierre pierde matices (aprendido en
+vivo: los patrones batcheados tuvieron que reconstruirse y se escaparon detalles). El agente
+`10_auditor_proceso` verifica que todo fix reciente tenga su patrón.
+
+## CAS-11 — Tier por agente y escalada (ADR-001)
+**Estado:** destilada → CANON-BEHAV-002, CANON-PROC-002
+**Origen:** `ADR-001` presente en los 4 fleets (`decisiones/ADR-001-*`). Escalera
+Haiku→Sonnet→Opus, `MAX_INTENTOS_POR_PELDAÑO=1`, parada + gate humano si el tope falla;
+toda escalada al log de estado.
+
+## CAS-12 — Telemetría triplicada
+**Estado:** destilada → CANON-PROC-001
+**Origen:** el motor de telemetría vive copiado en `AI_BI/telemetria/`,
+`requerimientos/telemetria/` y `odoo-req/telemetria/`; `telemetria.py` + `generar_*.py`
+duplicados por repo. Corolario: debe ser herramienta única de `core/` (STRUCT-001).
+
+## CAS-13 — Empaquetado como plugin de Claude Code
+**Estado:** destilada → **CANON-STRUCT-006** (ratificada 2026-08-01: *todo framework es un
+plugin de Claude Code*); refina también CANON-FORM-002.
+**Origen:** `mapfre-bi-marketplace` (cliente MAPFRE/Logicalis) = **marketplace de plugins**
+(`.claude-plugin/marketplace.json`); dentro, `maquetador-mapfre` empaquetado como **plugin**
+nativo (`plugin.json`, `agents/`, `commands/`, `skills/`). Sus agentes ya cumplen FORM-001
+(`extractor-contenido`, `maquetador`, `verificador`, `auditor`, sin ordinal) y el **namespace
+del plugin provee el prefijo** de FORM-002 gratis. Vive en carpeta SharePoint y sin git (doble
+riesgo).
+
+## CAS-14 — Determinismo primero
+**Estado:** destilada → CANON-QUAL-001
+**Origen:** regla transversal de `AI_BI/CLAUDE.md`; gates `G0` con validadores en pbi-stack
+y odoo-req; el caso pylint 9,38/10 con defectos dentro (ver CAS-09).
+
+## CAS-15 — Contratos-como-frontera, contrato congelado
+**Estado:** destilada → CANON-CONTR-001
+**Origen:** `contratos/*.schema.json` en pbi-stack, Cognos2PBI, AuditoriasBI, odoo-req; P16
+de odoo-req ("Contrato aprobado = inmutable", `frozen.json`, descongelar = acto humano).
+
+## CAS-16 — Mapeo actual rol → framework (materia prima de FORM-002)
+**Estado:** destilada → CANON-FORM-002 (material de apoyo del vocabulario)
+
+| Rol canónico | Cognos2PBI | AuditoriasBI | pbi-stack | odoo-req |
+|---|---|---|---|---|
+| orquestador | 00_orquestador | A0_orquestador | 00_orquestador | 00_orquestador |
+| arquitecto | 01_arquitecto_paquete | — | — | — |
+| extractor | 02_extractor_semantico · 03_extractor_visual | — | 01_extractor_requisitos · 02_extractor_mockup | — |
+| descubridor | — | A1_descubridor | 03_descubridor_modelo | — |
+| inventariador | — | A2_inventariador_visuales | 04_inventariador | 02_inventariador |
+| mapeador | — | — | 05_mapeador | 03_mapeador |
+| clasificador | 05_clasificador | — | — | — |
+| contador | 04_contador_filas | — | — | — |
+| capturador | — | A3_capturador_queries | — | — |
+| ejecutor | — | A4_ejecutor_trace | — | — |
+| parser | — | A5_parser_senales | — | — |
+| constructor | 06_tablas_simples · 07_tablas_complejas · 08_medidas_dax · 09_relaciones | — | 06_medidas_dax · 07_visuales | 04_constructor_py · 05_constructor_owl |
+| migrador | 10_migrador_visual | — | — | — |
+| diagnosticador | — | A6_diagnosticador | — | — |
+| redactor | — | A6r_redactor | — | — |
+| verificador | 11_verificador_semantico · 13_verificador_final | A6v_verificador | 08_verificador_qa | 06_verificador |
+| corrector | 12_corrector | — | 09_corrector | 07_corrector |
+| auditor | 14_auditor_proceso | A7_auditor_config · A8_auditor_modelo · A9_auditor_refresh | 10_auditor_proceso | 08_auditor_proceso |
+| pulidor | — | — | 11_qa_visual_render | 09_pulidor_visual |
+
+## CAS-17 — El motor constructor-PBI es compartido entre fuentes (patrón compilador)
+**Estado:** **candidata** → propone una regla STRUCT: *"capacidad compartida entre varias
+fuentes → motor compartido + adaptadores de fuente + contrato como IR"*. Sin ratificar.
+**Origen:** `pbi-stack` (fuente = requisito Word+mockup) y `Cognos2PBI` **Fase 2** (fuente =
+metadata Cognos de la Fase 1) convergen en el mismo back-end: *construir modelo semántico +
+informe PBI desde una especificación estructurada, verificar, corregir*. Evidencia del
+solape en los espinazos (ver CAS-16): `medidas_dax` se llama **igual** en ambos; también
+coinciden `relaciones`/`tablas` (construcción de modelo), `corrector`, `verificador`,
+`auditor`. **Núcleo fuerte:** el constructor del modelo semántico (TMDL) + el sustrato PBIR
+(catálogo de sintaxis, validadores, sonda, hooks). **Costura:** la capa de informe difiere —
+`pbi-stack` diseña desde mockup, `Cognos2PBI` migra visuales existentes (`migrador_visual`).
+**Palanca:** el **contrato** es el IR; hoy difieren (`inventario`/`mapeo` vs
+`arquitectura_paquete`) — convergerlos unifica el back-end. Patrón compilador: front-ends
+(adaptadores de fuente) → contrato/IR → back-end compartido. Regla de oro: **alinear primero
+(refactor de conformidad), extraer el núcleo después** (evitar abstracción prematura).
+
+## CAS-19 — El validador propio miraba la superficie; el oficial cazó el bug silencioso
+**Estado:** destilada → **CANON-QUAL-004** (refina QUAL-001)
+**Origen:** al convertir `pbi-stack` a plugin, `claude plugin validate` (el validador oficial
+de la plataforma) reportó: *"YAML frontmatter failed to parse… At runtime this agent loads
+with **empty metadata** (all frontmatter fields silently dropped)"*.
+
+**Causa:** una `description` que contiene `": "` (dos puntos + espacio) dentro de un escalar
+YAML **sin comillas** rompe el parseo del frontmatter. El fichero es un `.md` válido, el
+texto se lee perfectamente, y el agente **carga sin metadata** — se pierde el `model:` (el
+tier del ADR-001) **sin que nadie avise**. Mismo patrón en un `argument-hint` que empezaba
+por `[`: YAML lo interpretaba como secuencia de flujo y fallaba.
+
+**Alcance:** 3 agentes afectados (`04-inventariador`, `05-mapeador`, `11-qa-visual-render`)
+en **los tres destinos** (agents/ del plugin y `.claude/agents` de dos repos). Bug
+**pre-existente**, no introducido por el refactor: llevaban tiempo corriendo sin su tier —
+justo la avería que el generador existía para evitar.
+
+**Por qué no lo cazó el generador:** su autocomprobación verificaba *"¿están las claves
+`name`/`description`/`model`?"* y *"¿está el frontmatter sin sangrar?"* — comprobaciones de
+**superficie**. Nunca intentó **parsear el YAML**, que es la operación que el runtime hace de
+verdad. Una comprobación que no ejecuta la misma operación que el consumidor no es un
+candado, es una ilusión de candado.
+
+**Fix:** `yaml_escalar()` en `generar_subagentes.py` entrecomilla siempre la `description`
+(escapando `\` y `"`) en los dos modos; la autocomprobación ahora **rechaza** cualquier valor
+sin comillas que contenga `": "`. Verificado: `claude plugin validate` → *Validation passed*.
+
+**Lección destilada:** cuando la plataforma ofrece un **validador oficial**, ese es el gate —
+no un check casero que aproxima. Y un validador debe **ejecutar la misma operación que el
+consumidor** (parsear), no inspeccionar su forma.
+
+## CAS-20 — Un `CLAUDE.md` en la raíz de un plugin no se auto-carga
+**Estado:** destilada → corrige **CANON-STRUCT-004**
+**Origen:** al validar `cognos-pbi` como plugin, el validador oficial avisó: *"CLAUDE.md at
+the plugin root is not loaded as project context. To ship context with your plugin, use a
+skill (skills/<name>/SKILL.md) instead."*
+
+**Conflicto que destapó:** STRUCT-004 exigía `CLAUDE.md` como punto de entrada del agente
+(MUST), pero STRUCT-006 obliga a empaquetar como plugin — **y en un plugin ese fichero no se
+carga**. Las dos reglas del Canon se contradecían: cumplir una rompía la otra en silencio (el
+framework habría quedado sin su contexto de entrada creyendo que lo tenía).
+
+**Resolución:** el punto de entrada del agente depende del empaquetado — `commands/` +
+`skills/` en un plugin, `CLAUDE.md` en un repo suelto. Un `CLAUDE.md` de raíz sigue siendo
+válido como **documento referenciado explícitamente** desde el comando
+(`${CLAUDE_PLUGIN_ROOT}/CLAUDE.md`), que es como quedó `cognos-pbi`; lo que no vale es darlo
+por auto-cargado.
+
+**Lección:** una regla del Canon puede ser correcta en abstracto y **falsa contra la
+plataforma**. Aplicarla de verdad —y pasar el validador oficial (QUAL-004)— es lo que lo
+revela. Segunda regla corregida por el propio refactor, después de CAS-19.
+
+## CAS-22 — El bug del frontmatter era SISTÉMICO: dos generadores independientes cayeron igual
+**Estado:** destilada → refuerza **CANON-QUAL-004**
+**Origen:** el mismo fallo de CAS-19 (descripción con `": "` sin comillas → frontmatter que
+no parsea → agente con **metadata vacía**) apareció **también** en el generador de otro
+framework, escrito por separado y con otro diseño. Allí afectaba a **8 de 8 agentes**, y lo
+que se perdía era aún más grave: además del `model` (tier), el `tools` — es decir el **radio
+de daño** del agente, su única mitigación real de que un agente con `Bash` escriba sin pasar
+por los hooks.
+
+**Por qué importa:** no fue un descuido puntual de un script. **Dos autores/momentos
+distintos produjeron el mismo defecto**, porque generar YAML por interpolación de cadenas
+sin escapar es una trampa estructural: funciona hasta que un texto lleva `": "`, y entonces
+falla **en silencio**. Ninguna de las dos autocomprobaciones caseras lo vio.
+
+**Lección destilada:** un defecto que aparece en implementaciones independientes no se
+arregla caso por caso — indica que **falta un candado transversal**. Refuerza QUAL-004 (el
+validador oficial es el gate) y apunta a `core/`: si el generador fuera una herramienta
+compartida (STRUCT-001), el fix habría sido uno, no dos.
+
+## CAS-21 — La copia embebida del motor la ordena el propio orquestador
+**Estado:** **candidata** → propone reforzar CANON-STRUCT-003 con la causa raíz.
+**Origen:** el PASO 0 de `00_orquestador.md` de cognos-pbi instruye literalmente *"copia el
+kit completo (normas, 03_Agentes, contratos, decisiones, scripts, configurador,
+referencias)"* al workspace del proyecto. **Ese es el mecanismo** que produjo la copia
+embebida de S103 (CAS-02): no fue un descuido, estaba en el diseño.
+
+**Por qué existía:** sin empaquetado, la única forma de que un caso tuviera el motor a mano
+era copiarlo. Con el motor como **plugin instalado y versionado** (STRUCT-006) la copia deja
+de tener sentido: el caso referencia la versión.
+
+**Pendiente:** actualizar el PASO 0 del orquestador para que no copie el kit. No se tocó en
+este refactor por disciplina de *un factor por ciclo* — cambia comportamiento en runtime.
+
+**Lección destilada:** cuando un anti-patrón aparece en varios sitios, conviene buscar la
+**instrucción que lo ordena** antes de limpiar sus copias una por una. Los síntomas se
+repiten mientras la causa siga escrita.
+
+## CAS-23 — Violar STRUCT-003 cuesta 916 MB: el empaquetado hace visible la mezcla motor/entorno
+**Estado:** destilada → refuerza **CANON-STRUCT-003** con su coste concreto
+**Origen:** al empaquetar como plugin un framework cuyo repo mezcla **motor** (la lógica) con
+**entorno y casos** (código de terceros espejado, backups, módulos, expedientes), el paquete
+instalado pesó **916 MB**. La lógica real ocupa un par de MB: el resto es entorno que no
+tiene por qué viajar.
+
+**Por qué pasa:** el instalador copia el árbol del plugin (excluye `.git`, pero **no respeta
+`.gitignore`**). Todo lo que comparta raíz con el motor entra en el paquete — aunque el repo
+lo ignore para git.
+
+**Lo que demuestra:** `CANON-STRUCT-003` (motor y caso en repos distintos) no es higiene
+estética. Mientras el motor no está empaquetado, mezclarlo con su entorno **no duele**: el
+coste está latente. El empaquetado lo hace visible y medible de golpe. **El empaquetado es
+un revelador de deuda estructural.**
+
+**Resolución hacia adelante:** separar el motor (`framework/`) de su entorno para que el
+plugin empaquete solo lógica. Mientras tanto queda **declarado**: el plugin funciona
+correctamente (agentes, comando, hooks y rutas verificados), solo pesa de más.
+
+**Lección destilada:** una regla que "no molesta" puede estar acumulando coste invisible.
+Empaquetar, publicar o instalar son operaciones que **cobran de golpe** esa deuda — y por eso
+son buenos tests de arquitectura, no solo pasos de entrega.
+
+## CAS-18 — Nomenclatura divergente de frameworks
+**Estado:** destilada → CANON-FORM-003
+**Origen:** el mismo framework aparece con nombres inconsistentes: `Framework_Cognos2PBI`,
+`MIgracionCognosPBI`, `CognosDev` (todos = migración Cognos→PBI); otros ya son kebab
+(`pbi-stack`, `fabric-stack`, `odoo-req`) y otros PascalCase (`AuditoriasBI`). **Decisión de
+Magnos:** el framework de migración Cognos se llama **`cognos-pbi`** (kebab, descriptivo del
+dominio); de ese nombre **deriva el prefijo de sus agentes** (`cog-`/`cognos-`). Nombres
+canónicos del resto: **pendientes de ratificar** (p.ej. `auditorias-bi`, y el nombre del
+motor de requerimientos vs su zona de casos).

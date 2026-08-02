@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+verificar_conformidad.py — los checks DETERMINISTAS del Curador (QUAL-001 aplicado
+al propio gobernador: lo calculable va en script; el agente curador pone el juicio).
+
+Uso:
+    py verificar_conformidad.py <raiz-del-framework> [--json]
+
+Qué hace:
+1. Ejecuta cada check mecánico del Canon sobre el framework (presencia de anatomía,
+   empaquetado, nomenclatura, andamios muertos, copias de conocimiento...).
+2. Lee `<fm>/.canon/deviations.md` y extrae qué reglas están DECLARADAS.
+3. Clasifica cada regla en los tres estados del Canon:
+     conforme            — el check pasa
+     desviacion_declarada — el check falla PERO la regla está declarada
+     drift_silencioso    — el check falla y nadie lo declaró  <- la deuda a cazar
+   (mas `info` para señales sin veredicto binario, que juzga el agente.)
+
+Salida: informe legible por consola, o JSON con --json (para el agente curador).
+Exit: 0 sin drift silencioso · 1 con drift silencioso · 2 error de uso.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+# ---------------------------------------------------------------- helpers
+
+def existe_alguno(raiz, *patrones):
+    """True si algún glob (relativo a raiz) devuelve al menos un fichero."""
+    for pat in patrones:
+        try:
+            if next(raiz.glob(pat), None) is not None:
+                return True
+        except (OSError, ValueError):
+            pass
+    return False
+
+
+def listar(raiz, pat, limite=200):
+    try:
+        return [p for _, p in zip(range(limite), raiz.glob(pat))]
+    except (OSError, ValueError):
+        return []
+
+
+# ---------------------------------------------------------------- checks
+# Cada check devuelve (estado_bruto, evidencia):
+#   "pasa" | "falla" | "info" | "n/a"
+
+def chk_struct_006_plugin(fm):
+    pj = fm / ".claude-plugin" / "plugin.json"
+    if not pj.is_file():
+        return "falla", "no existe .claude-plugin/plugin.json (no está empaquetado como plugin)"
+    try:
+        d = json.loads(pj.read_text(encoding="utf-8"))
+        return "pasa", f"plugin '{d.get('name')}' v{d.get('version')}"
+    except Exception as e:
+        return "falla", f"plugin.json ilegible: {e}"
+
+
+def chk_canal_declaracion(fm):
+    dv = fm / ".canon" / "deviations.md"
+    if dv.is_file():
+        return "pasa", ".canon/deviations.md presente"
+    return "falla", "sin canal de declaración: TODA desviación de este fm es drift silencioso por definición"
+
+
+def chk_struct_004_anatomia(fm):
+    piezas = {
+        "fuente de agentes":  existe_alguno(fm, "agents/*.md", "agentes/*.md", "*/03_agentes/*.md", "*/0*_[Aa]gentes/*.md", "framework/agentes/*.md"),
+        "entrada (commands/ o CLAUDE.md)": existe_alguno(fm, "commands/*.md") or (fm / "CLAUDE.md").is_file(),
+        "README (humano)":    (fm / "README.md").is_file(),
+    }
+    faltan = [k for k, v in piezas.items() if not v]
+    if not faltan:
+        return "pasa", "anatomía base presente (agentes, entrada, README)"
+    return "falla", "faltan piezas base: " + ", ".join(faltan)
+
+
+def chk_contr_001_contratos(fm):
+    if existe_alguno(fm, "contratos/*.schema.json", "*/contratos/*.schema.json", "framework/contratos/*.schema.json"):
+        return "pasa", "contratos con schema presentes"
+    return "info", "sin contratos/*.schema.json — MUST solo si el pipeline es multi-etapa (juzga el curador)"
+
+
+def chk_qual_002_patrones(fm):
+    if existe_alguno(fm, "normas/patrones*.md", "*/normas/*PATTERNS*.md", "*/normas/patrones*.md", "framework/normas/patrones*.md"):
+        return "pasa", "normas/patrones presentes"
+    return "info", "sin normas/patrones.md — SHOULD; puede que el fm sea joven (juzga el curador)"
+
+
+def chk_proc_002_adrs(fm):
+    if existe_alguno(fm, "decisiones/ADR-*.md", "*/decisiones/ADR-*.md", "framework/decisiones/ADR-*.md", "agente/decisiones/ADR-*.md"):
+        return "pasa", "ADRs presentes"
+    return "info", "sin decisiones/ADR-* — SHOULD (juzga el curador)"
+
+
+def chk_qual_003_candados(fm):
+    hooks_plugin = (fm / "hooks" / "hooks.json").is_file()
+    settings = fm / ".claude" / "settings.json"
+    hooks_settings = False
+    if settings.is_file():
+        try:
+            hooks_settings = bool(json.loads(settings.read_text(encoding="utf-8")).get("hooks"))
+        except Exception:
+            pass
+    gates = existe_alguno(fm, "scripts/gate*.py", "scripts/validar*.py", "*/scripts/gate*.py", "*/scripts/validar*.py", "framework/scripts/validar*.py")
+    partes = []
+    if hooks_plugin or hooks_settings:
+        partes.append("hooks cableados")
+    if gates:
+        partes.append("gates/validadores")
+    if partes:
+        return "pasa", " + ".join(partes)
+    return "info", "sin hooks ni gates detectados — si el fm tiene normas verificables, esto es QUAL-003 incumplida (juzga el curador)"
+
+
+def chk_form_001_ordinales(fm):
+    dirs = [fm / "agents"]
+    nombres = []
+    for d in dirs:
+        if d.is_dir():
+            nombres += [p.stem for p in d.glob("*.md")]
+    if not nombres:
+        return "n/a", "sin agents/ de plugin que evaluar"
+    con_ordinal = [n for n in nombres if re.match(r"^(?:[a-z]+-)?\d{2}[-_]", n)]
+    if con_ordinal:
+        return "falla", f"{len(con_ordinal)}/{len(nombres)} agentes con ordinal en la identidad: {', '.join(con_ordinal[:5])}…"
+    return "pasa", f"{len(nombres)} agentes sin ordinal en la identidad"
+
+
+def chk_struct_002_punteros(fm):
+    stubs = listar(fm, ".claude/agents/*.md")
+    punteros = []
+    for s in stubs:
+        try:
+            if "instrucciones completas están en el framework" in s.read_text(encoding="utf-8"):
+                punteros.append(s.name)
+        except Exception:
+            pass
+    if punteros:
+        return "falla", f"andamio de PUNTEROS vivo en .claude/agents ({len(punteros)}): {', '.join(punteros[:4])}…"
+    if stubs:
+        return "info", f".claude/agents presente ({len(stubs)}) pero sin punteros (revisar si es andamio a retirar)"
+    return "pasa", "sin andamio de punteros"
+
+
+def chk_struct_005_copias_conocimiento(fm):
+    sospechosas = []
+    for p in listar(fm, "conocimiento/*.jsonl") + listar(fm, "*/conocimiento/*.jsonl"):
+        try:
+            if sum(1 for _ in p.open(encoding="utf-8")) > 50:
+                sospechosas.append(p.name)
+        except Exception:
+            pass
+    if sospechosas:
+        return "falla", f"posibles copias locales de conocimiento extenso: {', '.join(sospechosas)}"
+    return "pasa", "sin copias locales de conocimiento extenso"
+
+
+def chk_rutas_absolutas(fm):
+    """Transversal (lección del rename): rutas absolutas en configs/entradas VIVAS.
+
+    Vivo = algo que se ejecuta o se carga (hooks, stubs, comandos). Las entradas de
+    PERMISOS de settings.json con rutas muertas son inocuas (solo dejan de casar) —
+    incluirlas sería que el detector llore lobo en cada fm para siempre.
+    """
+    afectados = []
+
+    def escanear(nombre, texto):
+        for m in re.finditer(r"[A-Za-z]:[/\\][^\s\"')]{10,}", texto):
+            ruta = m.group(0).rstrip("\\/.,;:").replace("\\\\", "\\")
+            if "PLUGIN_ROOT" in ruta or "PROJECT_DIR" in ruta:
+                continue
+            if not Path(ruta).exists():
+                afectados.append(f"{nombre} -> {ruta[:70]}")
+                return
+
+    for p in listar(fm, ".claude/agents/*.md") + listar(fm, ".claude/commands/*.md") \
+             + listar(fm, "hooks/hooks.json") + listar(fm, "commands/*.md"):
+        try:
+            escanear(p.name, p.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    # de settings.json SOLO la sección hooks (los permisos muertos son inocuos)
+    st = fm / ".claude" / "settings.json"
+    if st.is_file():
+        try:
+            hooks = json.loads(st.read_text(encoding="utf-8")).get("hooks", {})
+            escanear("settings.json[hooks]", json.dumps(hooks))
+        except Exception:
+            pass
+    if afectados:
+        return "falla", f"rutas absolutas MUERTAS en configs vivas: {'; '.join(afectados[:4])}"
+    return "pasa", "sin rutas absolutas muertas en configs vivas (permisos obsoletos no cuentan)"
+
+
+CHECKS = [
+    ("CANON-STRUCT-006", "empaquetado como plugin", chk_struct_006_plugin),
+    ("CANAL",            "canal de declaración (.canon/deviations.md)", chk_canal_declaracion),
+    ("CANON-STRUCT-004", "anatomía base del framework", chk_struct_004_anatomia),
+    ("CANON-CONTR-001",  "contratos como frontera", chk_contr_001_contratos),
+    ("CANON-QUAL-002",   "patrones documentados", chk_qual_002_patrones),
+    ("CANON-PROC-002",   "ADRs (paper trail)", chk_proc_002_adrs),
+    ("CANON-QUAL-003",   "candados por máquina (hooks/gates)", chk_qual_003_candados),
+    ("CANON-FORM-001",   "identidad sin ordinal", chk_form_001_ordinales),
+    ("CANON-STRUCT-002", "sin andamio de punteros", chk_struct_002_punteros),
+    ("CANON-STRUCT-005", "sin copias de conocimiento extenso", chk_struct_005_copias_conocimiento),
+    ("TRANSVERSAL",      "sin rutas absolutas muertas", chk_rutas_absolutas),
+]
+
+
+def reglas_declaradas(fm):
+    dv = fm / ".canon" / "deviations.md"
+    if not dv.is_file():
+        return set()
+    t = dv.read_text(encoding="utf-8")
+    ids = set(re.findall(r"CANON-[A-Z]+-\d{3}", t))
+    # una entrada tachada/resuelta ya no cuenta como declaración activa
+    activas = set()
+    for rid in ids:
+        for ln in t.splitlines():
+            if rid in ln and "resuelta" not in ln.lower() and "~~" not in ln.split(rid)[0][-20:]:
+                activas.add(rid)
+                break
+    return activas
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit("uso: verificar_conformidad.py <raiz-del-framework> [--json]")
+    fm = Path(sys.argv[1]).resolve()
+    if not fm.is_dir():
+        sys.exit(f"no existe: {fm}")
+    como_json = "--json" in sys.argv
+
+    declaradas = reglas_declaradas(fm)
+    resultados = []
+    for regla, titulo, fn in CHECKS:
+        try:
+            bruto, evidencia = fn(fm)
+        except Exception as e:
+            bruto, evidencia = "info", f"check no ejecutable: {e}"
+        if bruto == "falla":
+            estado = "desviacion_declarada" if regla in declaradas else "drift_silencioso"
+        elif bruto == "pasa":
+            estado = "conforme"
+        else:
+            estado = bruto  # info | n/a
+        resultados.append({"regla": regla, "titulo": titulo, "estado": estado, "evidencia": evidencia})
+
+    drift = [r for r in resultados if r["estado"] == "drift_silencioso"]
+    salida = {
+        "framework": fm.name,
+        "ruta": str(fm),
+        "declaradas_activas": sorted(declaradas),
+        "resultados": resultados,
+        "resumen": {
+            "conforme": sum(1 for r in resultados if r["estado"] == "conforme"),
+            "desviacion_declarada": sum(1 for r in resultados if r["estado"] == "desviacion_declarada"),
+            "drift_silencioso": len(drift),
+            "info": sum(1 for r in resultados if r["estado"] in ("info", "n/a")),
+        },
+    }
+
+    if como_json:
+        print(json.dumps(salida, indent=2, ensure_ascii=False))
+    else:
+        print(f"\n== Conformidad de {fm.name} ==")
+        iconos = {"conforme": "OK ", "desviacion_declarada": "DEC", "drift_silencioso": "DRF", "info": "?  ", "n/a": "-  "}
+        for r in resultados:
+            print(f"  [{iconos[r['estado']]}] {r['regla']:<18} {r['titulo']}")
+            print(f"        {r['evidencia']}")
+        s = salida["resumen"]
+        print(f"\n  conforme={s['conforme']}  declaradas={s['desviacion_declarada']}  "
+              f"DRIFT SILENCIOSO={s['drift_silencioso']}  a-juicio={s['info']}")
+    return 1 if drift else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
