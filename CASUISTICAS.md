@@ -346,6 +346,26 @@ propia; sin una revisión periódica de su spec, se construye a mano lo que el h
 — o peor, se construye sobre lo deprecado. Candidata: revisión de la spec del host como
 tarea recurrente del Curador (¿trimestral?).
 
+## CAS-27 — La capacidad "construir desde cero" existía y estaba probada, pero no sistematizada
+**Estado:** **candidata** → propone una regla STRUCT: *una capacidad demostrada en un caso
+(scripts ad-hoc en su `_scaffold/`) que sirve a futuros casos se PROMUEVE al motor — no se
+re-improvisa por caso*.
+**Origen:** Magnos pidió que el motor de requerimientos ofrezca construir el PBIP desde cero
+cuando no hay Desktop destino. Verificación del caso `pbi-stack.control-documental-sgc`
+(2026-07-14): **el agente SÍ lo hizo** — `_scaffold/gen_modelo.py`+`gen_datos_ejemplo.py`+
+`gen_reporte.py` generaron `.SemanticModel` (TMDL, estrella) + `.Report` (PBIR) desde cero,
+gate G0 en verde, en modo demo con datos inline. PERO: (a) los scripts viven en el CASO, no
+en el motor — se re-improvisarían en el siguiente; (b) `gen_modelo.py` tenía la ruta raíz
+HARDCODEADA (`AI_BI/…`), el antipatrón de siempre.
+**Matiz doctrinal aclarado:** la regla "no escribir TMDL en disco sin Desktop" (ADR-004)
+aplica a MODIFICAR un modelo vivo (Desktop lo pisa al guardar) — NO a CREAR uno que aún no
+existe (no hay nada vivo que pisar). Ese es el "bootstrap sin Desktop" que la propia doctrina
+permite, con el marcador `PERMITIR_TMDL_DISCO` que crea el humano.
+**Lección destilada:** distinguir *modificar* de *crear* en las reglas de plataforma; y
+promover al motor la capacidad que un caso demostró (con rutas relativas), en vez de dejarla
+como scaffold huérfano por caso. Pendiente: extraer `_scaffold/gen_*.py` a un scaffolder del
+motor (`scripts/`), parametrizado y sin rutas absolutas.
+
 ## CAS-18 — Nomenclatura divergente de frameworks
 **Estado:** destilada → CANON-FORM-003
 **Origen:** el mismo framework aparece con nombres inconsistentes: `Framework_Cognos2PBI`,
