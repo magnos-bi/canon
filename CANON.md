@@ -1,6 +1,6 @@
 # CANON — Estándar de arquitectura de frameworks agénticos
 
-> **Versión:** 0.9 · **Estado:** vivo
+> **Versión:** 1.0 · **Estado:** vivo
 >
 > Documento maestro de **El Canon**: la doctrina transversal que todo framework agéntico
 > del ecosistema debe respetar. No es una camisa de fuerza — es un estándar que se hace
@@ -87,6 +87,10 @@ al Canon le falta una regla o una condición.
   concreta (**caso**) viven en **repos separados**. Un caso **referencia** la versión del
   motor con la que se construyó; **no embebe** una copia del motor. Los casos cerrados se
   archivan en su propio repo, separados del motor.
+- **Mecanismo de referencia:** todo caso lleva un manifiesto **`.canon/caso.md`** que
+  declara: qué es, **qué motor lo generó** (plugin@versión, o `pre-canon` si nació antes
+  del estándar), su estado (`activo` / `cerrado` / `entregado`) y la fecha. Un caso sin
+  manifiesto es inclasificable para el Curador.
 - **Rationale:** la copia embebida del motor dentro de cada caso es una fuente de drift
   físico — cada caso diverge sin decisión consciente.
 - **Verificación (Curador):** no basta con detectar las copias — hay que buscar la
@@ -397,15 +401,28 @@ Roles canónicos (el stem es el mismo en todos los frameworks; el prefijo lo da 
 
 *(El mapeo de qué framework realiza hoy cada rol vive en `CASUISTICAS.md` → CAS-16.)*
 
-### Decisiones abiertas del vocabulario (pendientes de ratificar)
+### Decisiones del vocabulario (ratificadas 2026-08-02)
 
-1. **¿Unificar los agentes de construcción bajo `constructor-*`** (`constructor-tablas`,
-   `constructor-medidas`, `constructor-visuales`, `constructor-py`…) en vez de nombrar por
-   artefacto o por tecnología? Unifica, pero es un rename amplio.
-2. **Stem de `extractor`:** ¿`extractor` con sufijo (`extractor-<fuente>`) o stems separados?
-3. **Stem canónico para el pulido/QA visual** (`pulidor` vs alternativas).
-4. **Frontera `verificador` vs `auditor`:** fijar cuándo es uno y cuándo el otro para que el
-   sufijo sea consistente.
+**Principio rector (refina FORM-002):** el *stem* del nombre es **siempre una acción**
+(nombre de agente derivado de verbo: extrae→extractor, construye→constructor,
+verifica→verificador). El **objeto** sobre el que actúa es un **sufijo calificador**,
+nunca el stem. Patrón completo: **`{fm}-{acción}[-{objeto}]`**.
+
+1. **Construcción unificada bajo `constructor-*`:** todo agente que construye es
+   `constructor-{qué}` (`constructor-tablas`, `constructor-medidas`,
+   `constructor-visuales`, `constructor-relaciones`, `constructor-py`, `constructor-owl`).
+   Nombrar por objeto (`medidas-dax`) o solo por tecnología queda no-canónico.
+2. **`extractor` con sufijo de fuente:** un solo stem, calificado
+   (`extractor-requisitos`, `extractor-mockup`, `extractor-semantico`, `extractor-visual`).
+3. **`pulidor`** es el stem canónico del pulido/QA visual final (`pulidor-visual`).
+4. **Frontera `verificador` / `auditor`:** el **verificador** comprueba UNA etapa o bloque
+   contra su criterio, DENTRO del pipeline (su veredicto abre o cierra el paso). El
+   **auditor** examina transversalmente el conjunto (proceso, configuración, modelo) al
+   cierre o fuera del pipeline (su producto es un informe). Si decide el paso de una fase,
+   es verificador; si examina el todo, es auditor.
+
+*La ejecución de los renames en los frameworks existentes es obra de cada fm (desviación
+declarada en tránsito); todo framework NUEVO nace ya con estos nombres.*
 
 ---
 
@@ -454,6 +471,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 - **Determinismo primero** — lo calculable va en script; el LLM pone el juicio.
 - **Deriva (drift)** — divergencia no decidida entre frameworks; silenciosa (deuda) o declarada (candidata a regla).
 - **Casuística** — un caso real documentado en `CASUISTICAS.md`; la materia prima de la que se destila un principio del Canon.
+- **Caso** — lo que un motor produce: los datos y entregables de una ejecución concreta (una migración, un requerimiento materializado, un proyecto de cliente). Vive separado del motor y lo referencia por su manifiesto `.canon/caso.md`. *(No confundir con casuística, que es experiencia destilable.)*
 
 ---
 
@@ -470,6 +488,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 | 0.7 | +QUAL-004 (el validador oficial de la plataforma manda; validar es parsear, no inspeccionar). Primera regla nacida **del propio refactor**: el circuito ascendente funcionando (CAS-19). |
 | 0.8 | **Corrige STRUCT-004** (CAS-20): el punto de entrada del agente depende del empaquetado — `commands/`+`skills/` en plugin, `CLAUDE.md` en repo suelto; un `CLAUDE.md` en la raíz de un plugin **no se auto-carga**. Resuelve la contradicción STRUCT-004 ↔ STRUCT-006. +CAS-21 (*candidata*): la copia embebida del motor la ordena el propio orquestador. |
 | 0.9 | **Primera promoción post-informe del Curador.** +STRUCT-007 (recurso transversal = fuente única — 4 síntomas independientes, una causa). +STRUCT-008 (capacidad compartida → motor + adaptadores + contrato-IR; ratifica CAS-17). Enmiendas: STRUCT-003 gana verificación de causa raíz (CAS-21 destilada); STRUCT-005 gana verificación a nivel de contenido. +`cronista` al vocabulario. Primera candidata **rechazada** (corpus mono-consumidor, CAS-25). |
+| **1.0** | **El Canon queda acotado: cero decisiones abiertas.** Vocabulario ratificado (stem = acción, objeto = calificador; `constructor-*`; `extractor-<fuente>`; `pulidor`; frontera verificador=etapa / auditor=conjunto). STRUCT-003 gana el **mecanismo de caso**: manifiesto `.canon/caso.md` (qué es, qué motor lo generó, estado, fecha). +«Caso» al glosario. Los renames en fm existentes quedan como desviación declarada en tránsito; todo fm nuevo nace con los nombres canónicos. |
 
 > **Circuito ascendente:** una casuística nueva bien documentada es candidata a destilarse
 > en principio. La promoción se registra aquí con su `CAS-xx` de origen. El framework
