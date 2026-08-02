@@ -179,8 +179,8 @@ de odoo-req ("Contrato aprobado = inmutable", `frozen.json`, descongelar = acto 
 | pulidor | — | — | 11_qa_visual_render | 09_pulidor_visual |
 
 ## CAS-17 — El motor constructor-PBI es compartido entre fuentes (patrón compilador)
-**Estado:** **candidata** → propone una regla STRUCT: *"capacidad compartida entre varias
-fuentes → motor compartido + adaptadores de fuente + contrato como IR"*. Sin ratificar.
+**Estado:** destilada → **CANON-STRUCT-008** (ratificada 2026-08-02, con su cláusula
+anti-abstracción-prematura dentro).
 **Origen:** `pbi-stack` (fuente = requisito Word+mockup) y `Cognos2PBI` **Fase 2** (fuente =
 metadata Cognos de la Fase 1) convergen en el mismo back-end: *construir modelo semántico +
 informe PBI desde una especificación estructurada, verificar, corregir*. Evidencia del
@@ -266,7 +266,9 @@ validador oficial es el gate) y apunta a `core/`: si el generador fuera una herr
 compartida (STRUCT-001), el fix habría sido uno, no dos.
 
 ## CAS-21 — La copia embebida del motor la ordena el propio orquestador
-**Estado:** **candidata** → propone reforzar CANON-STRUCT-003 con la causa raíz.
+**Estado:** destilada → enmienda a **CANON-STRUCT-003** (ratificada 2026-08-02: el Curador
+busca la instrucción que ordena la copia, no solo sus síntomas). Fix pendiente en el fm:
+actualizar el PASO 0 del orquestador de cognos-pbi.
 **Origen:** el PASO 0 de `00_orquestador.md` de cognos-pbi instruye literalmente *"copia el
 kit completo (normas, 03_Agentes, contratos, decisiones, scripts, configurador,
 referencias)"* al workspace del proyecto. **Ese es el mecanismo** que produjo la copia
@@ -306,6 +308,29 @@ correctamente (agentes, comando, hooks y rutas verificados), solo pesa de más.
 **Lección destilada:** una regla que "no molesta" puede estar acumulando coste invisible.
 Empaquetar, publicar o instalar son operaciones que **cobran de golpe** esa deuda — y por eso
 son buenos tests de arquitectura, no solo pasos de entrega.
+
+## CAS-24 — Las normas de plataforma copiadas a mano derivan en silencio (y el hueco duele)
+**Estado:** destilada → **CANON-STRUCT-007**
+**Origen:** primer informe del Curador (auditorias-bi, 2026-08-02). El framework de
+auditoría tenía `normas/patrones.md` como **copia manual** del de pbi-stack (marcada "NO
+editar aquí"), **sin declarar** en su canal de desviaciones. La copia se quedó congelada en
+el patrón P24 mientras el original siguió creciendo — así que el protocolo de bisección
+(«Sonda Mínima», P66) **nunca llegó**: la deriva de la copia causó directamente la ausencia
+de un protocolo obligatorio entero. Cuarto caso del mismo patrón (telemetría triplicada,
+generador duplicado, candado en un solo fm) → se generalizó en regla: *recurso transversal
+= fuente única; se consume, no se copia*.
+
+## CAS-25 — ¿Un corpus de conocimiento con un solo consumidor debe centralizarse?
+**Estado:** **rechazada** (2026-08-02) — primera candidata rechazada del ciclo de vida.
+**Origen:** primer informe del Curador. Al evaluar las copias de conocimiento de
+auditorias-bi, surgió la duda: si un corpus lo consume UN solo framework, ¿obliga la regla
+del RAG compartido a centralizarlo?
+**Motivo del rechazo:** el caso concreto que la originó no existe — el contenido en
+cuestión (las reglas de storytelling) **ya vive** dentro de la colección viz de la fuente
+central; era una copia a nivel de contenido, no un corpus exclusivo. Sin un caso real de
+corpus genuinamente mono-consumidor, legislar sería doctrina especulativa. **Se re-propone
+si aparece uno de verdad.** Subproducto ratificado: la verificación de copias se hace a
+nivel de CONTENIDO, no de fichero (enmienda a la regla del RAG compartido).
 
 ## CAS-18 — Nomenclatura divergente de frameworks
 **Estado:** destilada → CANON-FORM-003

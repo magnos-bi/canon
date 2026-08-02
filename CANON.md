@@ -1,6 +1,6 @@
 # CANON — Estándar de arquitectura de frameworks agénticos
 
-> **Versión:** 0.8 (semilla) · **Estado:** vivo
+> **Versión:** 0.9 · **Estado:** vivo
 >
 > Documento maestro de **El Canon**: la doctrina transversal que todo framework agéntico
 > del ecosistema debe respetar. No es una camisa de fuerza — es un estándar que se hace
@@ -89,7 +89,11 @@ al Canon le falta una regla o una condición.
   archivan en su propio repo, separados del motor.
 - **Rationale:** la copia embebida del motor dentro de cada caso es una fuente de drift
   físico — cada caso diverge sin decisión consciente.
-- **Procede de:** CAS-02, CAS-03.
+- **Verificación (Curador):** no basta con detectar las copias — hay que buscar la
+  **instrucción que las ordena** (un paso del orquestador, un procedimiento documentado).
+  Los síntomas se repiten mientras la causa siga escrita. Y el empaquetado/instalación son
+  el mejor test: cobran de golpe la deuda de mezclar motor con entorno.
+- **Procede de:** CAS-02, CAS-03, CAS-21, CAS-23.
 
 ### CANON-STRUCT-004 — Anatomía canónica de un framework
 - **Nivel:** MUST (elementos base) · **Categoría:** Estructura
@@ -140,7 +144,10 @@ al Canon le falta una regla o una condición.
 - **Copyright:** si el conocimiento deriva de fuentes protegidas, se **parafrasea** (no
   literal), los originales nunca se versionan y el repo es privado.
 - **Rationale:** inyectar un corpus grande es inviable y copiarlo produce deriva.
-- **Procede de:** CAS-08.
+- **Verificación (Curador):** la copia se evalúa **a nivel de contenido, no de fichero** —
+  un fichero local cuenta como copia si sus reglas ya viven dentro de alguna colección de
+  la fuente central, aunque no exista un fichero homónimo allí.
+- **Procede de:** CAS-08, CAS-25.
 
 ### CANON-STRUCT-006 — Todo framework es un plugin de Claude Code
 - **Nivel:** MUST · **Categoría:** Estructura
@@ -164,6 +171,44 @@ al Canon le falta una regla o una condición.
 - **Alcance:** el plugin empaqueta la **lógica**; el **entorno** (Docker, BDs, servicios)
   queda fuera y se documenta aparte.
 - **Procede de:** CAS-13.
+
+### CANON-STRUCT-007 — Recurso transversal = fuente única: se consume, no se copia
+- **Nivel:** MUST · **Categoría:** Estructura
+- **Condición:** todo recurso que más de un framework necesita — normas de plataforma,
+  herramientas (generadores, validadores, telemetría), conocimiento, agentes transversales.
+- **Norma:** un recurso transversal tiene **una sola fuente** en la capa compartida del
+  ecosistema, y los frameworks lo **consumen** (por referencia, instalación de plugin o
+  MCP) — **nunca por copia manual**. Una copia manual no es un atajo: es una rama sin
+  mantenimiento que va a derivar en silencio.
+- **Casos particulares ya legislados:** la lógica de agentes (STRUCT-001), el conocimiento
+  extenso (STRUCT-005) y la doctrina de consumo de la capa compartida (dev-tools por ruta
+  hermana; candados de runtime por plugin instalado global).
+- **Rationale:** el mismo defecto apareció **cuatro veces por caminos independientes** —
+  telemetría triplicada, generador duplicado (con el mismo bug en ambas copias), candado de
+  validación presente en un solo framework, y normas de plataforma copiadas a mano que
+  derivaron hasta causar la ausencia de un protocolo entero. Cuatro síntomas, una causa.
+- **Verificación (Curador):** buscar copias manuales de normas/herramientas/conocimiento
+  entre frameworks (ficheros marcados "NO editar aquí", contenidos casi-idénticos, versiones
+  cortadas de un original).
+- **Procede de:** CAS-12, CAS-19, CAS-22, CAS-24.
+
+### CANON-STRUCT-008 — Capacidad compartida entre frameworks → motor compartido + adaptadores + contrato como IR
+- **Nivel:** SHOULD · **Categoría:** Estructura
+- **Condición de disparo (estricta):** dos o más frameworks convergen en el mismo back-end
+  **demostrado** — mismos roles de agente haciendo el mismo trabajo sobre el mismo tipo de
+  artefacto (evidencia en tabla comparativa, no intuición).
+- **Norma:** la capacidad común se factoriza como **un motor compartido**; cada fuente de
+  entrada se convierte en un **adaptador** (front-end) que produce el **contrato común**
+  (la representación intermedia). Patrón compilador: adaptadores → contrato/IR → motor.
+- **Prohibición explícita (anti sobre-ingeniería):** NO se abstrae por anticipado. Primero
+  se alinean los frameworks al Canon (que hace visible y demostrable qué es idéntico);
+  solo entonces se extrae lo probado idéntico. Un "motor universal" especulativo es deuda,
+  no arquitectura.
+- **Rationale:** dos frameworks del ecosistema convergen en "construir modelo semántico +
+  informe desde una especificación": la mitad de sus agentes ya se llaman igual y hacen lo
+  mismo. La palanca es el contrato: si las fuentes producen el mismo esquema, el back-end
+  se comparte gratis.
+- **Procede de:** CAS-17.
 
 ### CANON-FORM-001 — La identidad del agente es su función, no su posición
 - **Nivel:** MUST · **Categoría:** Forma
@@ -348,6 +393,7 @@ Roles canónicos (el stem es el mismo en todos los frameworks; el prefijo lo da 
 - `corrector` — aplica el fix al tier de la etapa fallida.
 - `auditor` — audita el proceso/config/modelo completo.
 - `pulidor` — pulido/QA final.
+- `cronista` — transversal: registra la crónica de la corrida (mismo agente en todos los frameworks; lo inyecta el generador).
 
 *(El mapeo de qué framework realiza hoy cada rol vive en `CASUISTICAS.md` → CAS-16.)*
 
@@ -423,6 +469,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 | 0.6 | **+STRUCT-006 (todo framework es un plugin de Claude Code)** — ratifica CAS-13 (candidata → destilada). Subsume STRUCT-002 (agents nativos) y resuelve prefijos/colisiones (namespace) y rutas absolutas (`${CLAUDE_PLUGIN_ROOT}`). |
 | 0.7 | +QUAL-004 (el validador oficial de la plataforma manda; validar es parsear, no inspeccionar). Primera regla nacida **del propio refactor**: el circuito ascendente funcionando (CAS-19). |
 | 0.8 | **Corrige STRUCT-004** (CAS-20): el punto de entrada del agente depende del empaquetado — `commands/`+`skills/` en plugin, `CLAUDE.md` en repo suelto; un `CLAUDE.md` en la raíz de un plugin **no se auto-carga**. Resuelve la contradicción STRUCT-004 ↔ STRUCT-006. +CAS-21 (*candidata*): la copia embebida del motor la ordena el propio orquestador. |
+| 0.9 | **Primera promoción post-informe del Curador.** +STRUCT-007 (recurso transversal = fuente única — 4 síntomas independientes, una causa). +STRUCT-008 (capacidad compartida → motor + adaptadores + contrato-IR; ratifica CAS-17). Enmiendas: STRUCT-003 gana verificación de causa raíz (CAS-21 destilada); STRUCT-005 gana verificación a nivel de contenido. +`cronista` al vocabulario. Primera candidata **rechazada** (corpus mono-consumidor, CAS-25). |
 
 > **Circuito ascendente:** una casuística nueva bien documentada es candidata a destilarse
 > en principio. La promoción se registra aquí con su `CAS-xx` de origen. El framework
