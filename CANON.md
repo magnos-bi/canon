@@ -1,6 +1,6 @@
 # CANON — Estándar de arquitectura de frameworks agénticos
 
-> **Versión:** 1.8 · **Estado:** vivo
+> **Versión:** 1.9 · **Estado:** vivo
 >
 > Documento maestro de **El Canon**: la doctrina transversal que todo framework agéntico
 > del ecosistema debe respetar. No es una camisa de fuerza — es un estándar que se hace
@@ -339,7 +339,15 @@ al Canon le falta una regla o una condición.
   dos agentes. El **calificador del nombre** (`constructor-{qué}`) nombra el eje que los
   distingue — artefacto, capa/fase, tecnología o fuente, el que sea saliente — no está atado
   a "artefacto" (los ejemplos `constructor-tablas`/`-py` son casos, no la definición).
-- **Procede de:** CAS-05, CAS-06, CAS-13, CAS-27, CAS-30.
+- **El tier NO es un eje de escisión (el juicio requerido es un parámetro, no una identidad).**
+  Dos agentes que coinciden en los tres ejes pero difieren en la **dureza de la tarea** (uno
+  mecánico → `haiku`, otro con juicio → `sonnet`) **se fusionan igual**. El tier no se
+  hornea en la identidad: lo elige el **orquestador al invocar** (guiado por el clasificador),
+  o lo resuelve la **escalera de escalada** (BEHAV-002). Partir un agente para abaratar un tier
+  mete el "cómo/cuánto cuesta" en el nombre — la fragilidad que FORM-001/002 prohíben. Ejemplo:
+  `constructor-tablas-simples` (haiku) + `constructor-tablas-complejas` (sonnet) → un único
+  `constructor-tablas` invocado al tier que toque por tabla.
+- **Procede de:** CAS-05, CAS-06, CAS-13, CAS-27, CAS-30, CAS-32.
 
 ### CANON-FORM-003 — Nomenclatura del framework
 - **Nivel:** MUST · **Categoría:** Forma
@@ -642,6 +650,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 | 1.6 | **Auditoría de completitud del banco.** +STRUCT-009 (cero rutas absolutas en artefactos vivos), +BEHAV-003 (radio de daño: cada agente declara `tools`), +PROC-003 (revisión periódica de la spec del host); cláusulas de estándar-de-hook (QUAL-003), skill-es-la-puerta (STRUCT-006) y MCP-en-el-plugin (STRUCT-007). Origen: CAS-26/28/29. |
 | 1.7 | **Corolario de escisión en FORM-002** (CAS-30, circuito ascendente desde fabric-stack): dos agentes del mismo rol escinden si difieren en radio de daño/`tools`, tipo de artefacto o candados; se unifican si coinciden en los tres. |
 | **1.8** | **La rutina entra al Canon como especie de primera clase.** +STRUCT-010 (agente = juicio + modelo; rutina = código determinista `model: none` en `rutinas/`, lanzada por Bash; su radio de daño vive en el Bash del orquestador; forma con `fallback` agéntico). Corolario en QUAL-001, fila en la anatomía STRUCT-004, punto 5 del vocabulario (la rutina no viste rol de juicio: un `auditor` sin modelo es `recolector`), glosario. **Alinea el número de doctrina con el del plugin** (venía arrastrando 1.1 mientras el texto ya iba por 1.7). Origen: CAS-31. |
+| **1.9** | **El tier no es eje de escisión (CAS-32).** Cláusula en el corolario de FORM-002: dos agentes que solo difieren en tier/juicio-requerido se fusionan; el tier lo elige el orquestador al invocar (o la escalada), no la identidad. Aplicado: `constructor-tablas-simples`+`-complejas` → `constructor-tablas` en cognos-pbi. |
 
 > **Circuito ascendente:** una casuística nueva bien documentada es candidata a destilarse
 > en principio. La promoción se registra aquí con su `CAS-xx` de origen. El framework

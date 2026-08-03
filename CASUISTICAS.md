@@ -469,3 +469,21 @@ tenerlos sin distinguir en el mismo roster ocultaba cuánto razona de verdad cad
 pregunta ingenua ("¿esto sin modelo qué es?") destapó una taxonomía que faltaba. El agente
 propone, el Canon dispone — y a veces el que dispone la regla es Magnos con una pregunta de tres
 palabras.
+
+## CAS-32 — ¿El tier es un cuarto eje de escisión? No: es un parámetro
+**Estado:** destilada → **CANON-FORM-002 (corolario, cláusula de tier)**, ratificada 2026-08-03.
+El tier/juicio requerido **no** escinde agentes; se elige al invocar (orquestador + clasificador)
+o por la escalera de escalada. Dos agentes que solo difieren en tier se **fusionan**.
+**Origen:** al re-taxonomizar cognos-pbi (STRUCT-010), quedaron dos constructores de tablas que
+coinciden en los tres ejes de CAS-30 —mismas `tools`, mismo artefacto (TMDL), mismos candados—
+pero corren a tier distinto: `constructor-tablas-simples` en **haiku** (una tabla 1:1 sin lógica,
+p.ej. `DIM_MONEDA`) y `constructor-tablas-complejas` en **sonnet** (columnas calculadas, claves
+compuestas, nulos, role-playing, p.ej. `FACT_POLIZAS`). CAS-30 diría "fusionar", pero un agente
+tiene **un** modelo: fusionar en sonnet derrocha en las simples, en haiku chapucea las complejas.
+**La duda:** ¿añadir el tier como cuarto eje para poder mantenerlos separados?
+**Decisión de Magnos ("que prevalezca la regla"):** no se añade eje. El tier es un **parámetro de
+la tarea** (encaja con "mecanismo ≠ agente"): el orquestador, que ya tiene el veredicto del
+clasificador (simple/compleja), invoca **un solo `constructor-tablas`** al tier que toca en cada
+llamada; la escalera de escalada cubre el borde. **Lección:** la tentación de partir un agente
+"para abaratar" mete el coste en la identidad — justo lo que FORM-001/002 combaten. El tier es
+configuración de la corrida, no quién eres.

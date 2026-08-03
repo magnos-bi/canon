@@ -1,4 +1,6 @@
 # Changelog — canon
+## 1.9.0 (2026-08-03)
+- **El tier no es un eje de escisión (CAS-32).** Cláusula nueva en el corolario de FORM-002: dos agentes que coinciden en los tres ejes (tools/artefacto/candados) pero difieren en la dureza de la tarea (haiku mecánico vs sonnet con juicio) **se fusionan igual**. El tier es un parámetro de la corrida — lo elige el orquestador al invocar (guiado por el clasificador) o la escalera de escalada —, no la identidad. Decisión de Magnos: "que prevalezca la regla". Aplicado: `constructor-tablas-simples`+`-complejas` → `constructor-tablas` en cognos-pbi.
 ## 1.8.1 (2026-08-03)
 - **Arnés de prueba del rename:** el Curador gana el chequeo **STRUCT-010** (una rutina `model: none` en el cajon de agentes = drift; con nombre de juicio = doble drift) y nuevo `scripts/verificar_referencias.py` (integridad referencial: caza referencias del orquestador que quedan colgando y agentes huerfanos). Determinismo puro, sin ejecutar nada.
 ## 1.8.0 (2026-08-02)
