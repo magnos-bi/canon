@@ -131,6 +131,33 @@ def chk_form_001_ordinales(fm):
     return "pasa", f"{len(nombres)} agentes sin ordinal en la identidad"
 
 
+def chk_struct_010_rutinas(fm):
+    """STRUCT-010: una ficha con `model: none` en el cajón de AGENTES es una rutina mal
+    ubicada (debe vivir en rutinas/). Un stem de juicio con model:none es doble drift."""
+    JUICIO = ("auditor", "diagnosticador", "verificador", "mapeador", "arquitecto", "clasificador")
+    fuentes = []
+    for pat in ("agentes/*.md", "*/agentes/*.md", "*/0*_[Aa]gentes/*.md",
+                "framework/agentes/*.md"):
+        fuentes += list(fm.glob(pat))
+    malubicadas, mienten = [], []
+    for p in fuentes:
+        try:
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        if re.search(r"^model:\s*none\b", txt, re.M):
+            malubicadas.append(p.stem)
+            if any(p.stem.split("-")[0].split("_")[-1].startswith(j) for j in JUICIO):
+                mienten.append(p.stem)
+    if not fuentes:
+        return "n/a", "sin carpeta de agentes fuente que evaluar"
+    if malubicadas:
+        extra = f" (¡{len(mienten)} con nombre de juicio que MIENTE: {', '.join(mienten)}!)" if mienten else ""
+        return "falla", (f"{len(malubicadas)} rutinas (model:none) en el cajón de agentes, "
+                         f"deben ir a rutinas/: {', '.join(malubicadas[:6])}…{extra}")
+    return "pasa", "agentes y rutinas bien separados (ningún model:none en agentes/)"
+
+
 def chk_struct_002_punteros(fm):
     stubs = listar(fm, ".claude/agents/*.md")
     punteros = []
@@ -206,6 +233,7 @@ CHECKS = [
     ("CANON-PROC-002",   "ADRs (paper trail)", chk_proc_002_adrs),
     ("CANON-QUAL-003",   "candados por máquina (hooks/gates)", chk_qual_003_candados),
     ("CANON-FORM-001",   "identidad sin ordinal", chk_form_001_ordinales),
+    ("CANON-STRUCT-010", "agentes vs rutinas (juicio/determinismo)", chk_struct_010_rutinas),
     ("CANON-STRUCT-002", "sin andamio de punteros", chk_struct_002_punteros),
     ("CANON-STRUCT-005", "sin copias de conocimiento extenso", chk_struct_005_copias_conocimiento),
     ("TRANSVERSAL",      "sin rutas absolutas muertas", chk_rutas_absolutas),

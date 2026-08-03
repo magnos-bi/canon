@@ -1,4 +1,6 @@
 # Changelog — canon
+## 1.8.1 (2026-08-03)
+- **Arnés de prueba del rename:** el Curador gana el chequeo **STRUCT-010** (una rutina `model: none` en el cajon de agentes = drift; con nombre de juicio = doble drift) y nuevo `scripts/verificar_referencias.py` (integridad referencial: caza referencias del orquestador que quedan colgando y agentes huerfanos). Determinismo puro, sin ejecutar nada.
 ## 1.8.0 (2026-08-02)
 - **La rutina entra como especie de primera clase (STRUCT-010).** Un paso del workflow lo ejecuta un agente (juicio, siempre con modelo) o una rutina (codigo determinista, `model: none`, en `rutinas/`, lanzada por Bash; su radio de dano vive en el Bash del orquestador). Forma con `fallback` agentico (determinismo primero).
   - Corolario en QUAL-001, fila en la anatomia STRUCT-004, punto 5 del vocabulario (una rutina no viste rol de juicio: un `auditor` sin modelo es un `recolector`), entradas de glosario.
