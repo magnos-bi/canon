@@ -68,15 +68,47 @@ def chk_canal_declaracion(fm):
 
 
 def chk_struct_004_anatomia(fm):
-    piezas = {
-        "fuente de agentes":  existe_alguno(fm, "agents/*.md", "agentes/*.md", "*/03_agentes/*.md", "*/0*_[Aa]gentes/*.md", "framework/agentes/*.md"),
-        "entrada (commands/ o CLAUDE.md)": existe_alguno(fm, "commands/*.md") or (fm / "CLAUDE.md").is_file(),
-        "README (humano)":    (fm / "README.md").is_file(),
-    }
-    faltan = [k for k, v in piezas.items() if not v]
-    if not faltan:
-        return "pasa", "anatomía base presente (agentes, entrada, README)"
-    return "falla", "faltan piezas base: " + ", ".join(faltan)
+    """ESTRICTO: la fuente de agentes vive en `agentes/` EN RAÍZ, no enterrada bajo un
+    subcajón (`01-*/03_Agentes`, `agente/03_agentes`, `framework/agentes`). Aceptar la
+    forma enterrada era el agujero por el que STRUCT-004 no mordía."""
+    fuente_raiz = bool(list((fm / "agentes").glob("*.md")))
+    enterrada = None
+    if not fuente_raiz:
+        for pat in ("*/03_[Aa]gentes", "agente/03_agentes", "framework/agentes", "*/agentes"):
+            for d in fm.glob(pat):
+                if d.is_dir() and list(d.glob("*.md")):
+                    enterrada = d.relative_to(fm); break
+            if enterrada:
+                break
+    entrada = existe_alguno(fm, "commands/*.md") or (fm / "CLAUDE.md").is_file()
+    readme = (fm / "README.md").is_file()
+    if enterrada:
+        return "falla", (f"fuente de agentes ENTERRADA en '{enterrada}' — debe ser "
+                         "'agentes/' en la raíz (STRUCT-004)")
+    faltan = []
+    if not fuente_raiz:
+        faltan.append("agentes/ (en raíz)")
+    if not entrada:
+        faltan.append("entrada (commands/ o CLAUDE.md)")
+    if not readme:
+        faltan.append("README.md")
+    if faltan:
+        return "falla", "faltan piezas base: " + ", ".join(faltan)
+    return "pasa", "anatomía canónica plana en raíz"
+
+
+def chk_behav_003_tools(fm):
+    """BEHAV-003 (MUST): cada agente declara sus `tools`. Un agente sin `tools:` corre
+    con TODAS las herramientas — radio de daño sin acotar. El Curador no lo miraba."""
+    gen = list((fm / "agents").glob("*.md"))
+    if not gen:
+        return "n/a", "sin agents/ generados que evaluar"
+    sin = [p.stem for p in gen
+           if not re.search(r"^tools:\s*\S", p.read_text(encoding="utf-8", errors="ignore"), re.M)]
+    if sin:
+        return "falla", (f"{len(sin)}/{len(gen)} agentes SIN `tools:` (radio de daño sin "
+                         f"acotar): {', '.join(sin[:5])}…")
+    return "pasa", f"los {len(gen)} agentes declaran `tools`"
 
 
 def chk_contr_001_contratos(fm):
@@ -233,6 +265,7 @@ CHECKS = [
     ("CANON-PROC-002",   "ADRs (paper trail)", chk_proc_002_adrs),
     ("CANON-QUAL-003",   "candados por máquina (hooks/gates)", chk_qual_003_candados),
     ("CANON-FORM-001",   "identidad sin ordinal", chk_form_001_ordinales),
+    ("CANON-BEHAV-003",  "radio de daño: cada agente declara tools", chk_behav_003_tools),
     ("CANON-STRUCT-010", "agentes vs rutinas (juicio/determinismo)", chk_struct_010_rutinas),
     ("CANON-STRUCT-002", "sin andamio de punteros", chk_struct_002_punteros),
     ("CANON-STRUCT-005", "sin copias de conocimiento extenso", chk_struct_005_copias_conocimiento),

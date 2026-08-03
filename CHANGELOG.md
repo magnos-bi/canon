@@ -1,4 +1,8 @@
 # Changelog — canon
+## 1.9.1 (2026-08-03)
+- **El Curador deja de mirar para otro lado (el agujero que hacía parecer al Canon "ruido").** Dos checks endurecidos/añadidos:
+  - **STRUCT-004 estricto:** la fuente de agentes DEBE estar en `agentes/` en la raíz. Antes el check buscaba a propósito las variantes enterradas (`*/03_Agentes`, `agente/03_agentes`, `framework/agentes`) y las daba por buenas — por eso nunca detectó la lógica enterrada de cognos/pbi/odoo. Ahora una fuente enterrada = drift.
+  - **BEHAV-003 nuevo:** comprueba que cada agente generado declara `tools:`. Antes no se miraba; los agentes sin `tools` corren con todas las herramientas (radio de daño sin acotar).
 ## 1.9.0 (2026-08-03)
 - **El tier no es un eje de escisión (CAS-32).** Cláusula nueva en el corolario de FORM-002: dos agentes que coinciden en los tres ejes (tools/artefacto/candados) pero difieren en la dureza de la tarea (haiku mecánico vs sonnet con juicio) **se fusionan igual**. El tier es un parámetro de la corrida — lo elige el orquestador al invocar (guiado por el clasificador) o la escalera de escalada —, no la identidad. Decisión de Magnos: "que prevalezca la regla". Aplicado: `constructor-tablas-simples`+`-complejas` → `constructor-tablas` en cognos-pbi.
 ## 1.8.1 (2026-08-03)
