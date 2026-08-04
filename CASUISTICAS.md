@@ -487,3 +487,21 @@ clasificador (simple/compleja), invoca **un solo `constructor-tablas`** al tier 
 llamada; la escalera de escalada cubre el borde. **Lección:** la tentación de partir un agente
 "para abaratar" mete el coste en la identidad — justo lo que FORM-001/002 combaten. El tier es
 configuración de la corrida, no quién eres.
+
+## CAS-33 — Preload de skills: embeber solo lo terse, referenciar lo extenso
+**Estado:** destilada → **CANON-STRUCT-005 (corolario preload)**, 2026-08-04.
+**Origen:** al enganchar las reglas a los agentes por el campo `skills:` (que inyecta el
+contenido COMPLETO del skill en cada invocación), embeber el `patrones.md` de cognos (1600
+líneas, 52 `---` internos) **rompió el frontmatter del skill** → "YAML parse error, metadata
+vacía" (la falla silenciosa que caza QUAL-004). Lección: `skills:` embebe entero, así que solo
+se embebe conocimiento **terse y sin `---`** (odoo: 63 reglas de una línea, válido); lo extenso
+se **referencia** (grep a `patrones.md`) o va al **RAG**. Es STRUCT-005 aplicado al preload.
+
+## CAS-34 — En un plugin se ignoran `hooks`/`mcpServers`/`permissionMode` del frontmatter
+**Estado:** destilada → **CANON-STRUCT-006 (aviso de plataforma)**, 2026-08-04.
+**Origen:** evaluación de una conversación de Magnos con la app claude.ai sobre frontmatter.
+La doc oficial del host dice, literal, que **los subagentes de plugin no soportan** los campos
+`hooks`, `mcpServers` ni `permissionMode` — **se ignoran en silencio**. Ponerlos no da error,
+pero no hacen nada. Los hooks del framework viven en `hooks/hooks.json` (nivel plugin, JSON);
+los tools MCP de un agente van dentro de su `tools:`. El campo `skills:` **sí** funciona. El
+Curador ahora avisa si un agente de plugin declara alguno de los tres.

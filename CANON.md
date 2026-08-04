@@ -163,7 +163,13 @@ al Canon le falta una regla o una condición.
 - **Verificación (Curador):** la copia se evalúa **a nivel de contenido, no de fichero** —
   un fichero local cuenta como copia si sus reglas ya viven dentro de alguna colección de
   la fuente central, aunque no exista un fichero homónimo allí.
-- **Procede de:** CAS-08, CAS-25.
+- **Corolario (preload de skills):** el mismo principio gobierna **precargar** conocimiento
+  en un agente por el campo `skills:` (inyecta el contenido **completo** del skill en cada
+  invocación). Solo se **embebe** conocimiento **terse y pequeño** (reglas de una línea, sin
+  `---` internos); lo **extenso** se **referencia** (grep a un fichero) o se consulta por
+  **RAG**. Embeber un corpus grande infla el contexto en cada corrida y, si tiene `---`,
+  **rompe el frontmatter del skill** → metadata vacía en silencio (la falla que caza QUAL-004).
+- **Procede de:** CAS-08, CAS-25, CAS-33.
 
 ### CANON-STRUCT-006 — Todo framework es un plugin de Claude Code
 - **Nivel:** MUST · **Categoría:** Estructura
@@ -191,7 +197,15 @@ al Canon le falta una regla o una condición.
   puerta primaria — es lo que el modelo dispara solo cuando la petición del usuario encaja.
   El comando (`commands/`) es la puerta **explícita** (el humano lo invoca) y, según la doc
   oficial, formato **legacy**: complementa a la skill, no la sustituye.
-- **Procede de:** CAS-13, CAS-26.
+- **Aviso de plataforma (campos ignorados en plugin):** un subagente **empaquetado en un
+  plugin IGNORA en silencio** los campos de frontmatter `hooks`, `mcpServers` y
+  `permissionMode` (doc oficial del host). Ponerlos ahí no da error pero no hace nada. Los
+  hooks del framework van en `hooks/hooks.json` (nivel plugin, formato JSON); los tools MCP
+  que un agente necesita van dentro de su campo **`tools:`** (p.ej. `mcp__reglas-bi__buscar_reglas`),
+  no en `mcpServers`. El **campo `skills:` SÍ** funciona en plugins.
+- **Verificación (Curador):** un agente de plugin con `hooks:`/`mcpServers:`/`permissionMode:`
+  en el frontmatter es drift silencioso (se ignora).
+- **Procede de:** CAS-13, CAS-26, CAS-34.
 
 ### CANON-STRUCT-007 — Recurso transversal = fuente única: se consume, no se copia
 - **Nivel:** MUST · **Categoría:** Estructura

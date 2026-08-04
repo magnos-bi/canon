@@ -256,6 +256,29 @@ def chk_rutas_absolutas(fm):
     return "pasa", "sin rutas absolutas muertas en configs vivas (permisos obsoletos no cuentan)"
 
 
+def chk_campos_ignorados_plugin(fm):
+    """STRUCT-006: un subagente de plugin IGNORA en silencio los campos de frontmatter
+    `hooks`, `mcpServers` y `permissionMode`. Declararlos ahí no hace nada (drift)."""
+    if not (fm / ".claude-plugin" / "plugin.json").is_file():
+        return "n/a", "no es plugin"
+    IGN = ("hooks", "mcpServers", "permissionMode")
+    malos = []
+    for p in list((fm / "agents").glob("*.md")):
+        lns = p.read_text(encoding="utf-8", errors="ignore").splitlines()
+        try:
+            cierre = lns.index("---", 1)
+        except ValueError:
+            continue
+        for l in lns[1:cierre]:
+            k = l.split(":", 1)[0].strip()
+            if k in IGN:
+                malos.append(f"{p.stem}:{k}")
+    if malos:
+        return "falla", ("campos de frontmatter ignorados en plugin (no hacen nada): "
+                         + ", ".join(malos[:5]))
+    return "pasa", "sin campos ignorados en el frontmatter de agentes"
+
+
 CHECKS = [
     ("CANON-STRUCT-006", "empaquetado como plugin", chk_struct_006_plugin),
     ("CANAL",            "canal de declaración (.canon/deviations.md)", chk_canal_declaracion),
@@ -266,6 +289,7 @@ CHECKS = [
     ("CANON-QUAL-003",   "candados por máquina (hooks/gates)", chk_qual_003_candados),
     ("CANON-FORM-001",   "identidad sin ordinal", chk_form_001_ordinales),
     ("CANON-BEHAV-003",  "radio de daño: cada agente declara tools", chk_behav_003_tools),
+    ("CANON-STRUCT-006", "sin campos ignorados en plugin (hooks/mcpServers/permissionMode)", chk_campos_ignorados_plugin),
     ("CANON-STRUCT-010", "agentes vs rutinas (juicio/determinismo)", chk_struct_010_rutinas),
     ("CANON-STRUCT-002", "sin andamio de punteros", chk_struct_002_punteros),
     ("CANON-STRUCT-005", "sin copias de conocimiento extenso", chk_struct_005_copias_conocimiento),

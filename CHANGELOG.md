@@ -1,4 +1,6 @@
 # Changelog — canon
+## 1.10.0 (2026-08-04)
+- +Corolario preload en STRUCT-005 (CAS-33): skills: embebe entero -> solo lo terse; lo extenso se referencia/RAG. +Aviso en STRUCT-006 (CAS-34): en plugin se ignoran hooks/mcpServers/permissionMode del frontmatter; Curador nuevo chequeo chk_campos_ignorados_plugin.
 ## 1.9.1 (2026-08-03)
 - **El Curador deja de mirar para otro lado (el agujero que hacía parecer al Canon "ruido").** Dos checks endurecidos/añadidos:
   - **STRUCT-004 estricto:** la fuente de agentes DEBE estar en `agentes/` en la raíz. Antes el check buscaba a propósito las variantes enterradas (`*/03_Agentes`, `agente/03_agentes`, `framework/agentes`) y las daba por buenas — por eso nunca detectó la lógica enterrada de cognos/pbi/odoo. Ahora una fuente enterrada = drift.
