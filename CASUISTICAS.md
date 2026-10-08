@@ -136,8 +136,8 @@ duplicados por repo. Corolario: debe ser herramienta única de `core/` (STRUCT-0
 ## CAS-13 — Empaquetado como plugin de Claude Code
 **Estado:** destilada → **CANON-STRUCT-006** (ratificada 2026-08-01: *todo framework es un
 plugin de Claude Code*); refina también CANON-FORM-002.
-**Origen:** `mapfre-bi-marketplace` (cliente MAPFRE/Logicalis) = **marketplace de plugins**
-(`.claude-plugin/marketplace.json`); dentro, `maquetador-mapfre` empaquetado como **plugin**
+**Origen:** un marketplace de plugins de cliente (`.claude-plugin/marketplace.json`); dentro,
+un maquetador corporativo empaquetado como **plugin**
 nativo (`plugin.json`, `agents/`, `commands/`, `skills/`). Sus agentes ya cumplen FORM-001
 (`extractor-contenido`, `maquetador`, `verificador`, `auditor`, sin ordinal) y el **namespace
 del plugin provee el prefijo** de FORM-002 gratis. Vive en carpeta SharePoint y sin git (doble
@@ -505,3 +505,34 @@ La doc oficial del host dice, literal, que **los subagentes de plugin no soporta
 pero no hacen nada. Los hooks del framework viven en `hooks/hooks.json` (nivel plugin, JSON);
 los tools MCP de un agente van dentro de su `tools:`. El campo `skills:` **sí** funciona. El
 Curador ahora avisa si un agente de plugin declara alguno de los tres.
+
+## CAS-35 — Memoria persistente: la brecha es real; el mecanismo se elige por el método (oficial primero)
+**Estado:** **candidata** (en piloto; no se destila hasta tener caso real), 2026-08-05.
+**Origen:** dos señales independientes convergieron en la misma brecha. (1) Un benchmark
+externo de system prompts de herramientas comerciales (patrón de 9 partes; pbi-stack ≈91%)
+dio como única brecha "memoria persistente entre sesiones". (2) Nuestra auditoría contra la
+doc oficial (informes/2026-08-04) ya tenía el campo `memory` de subagentes en la lista de
+capacidades sin usar. Además se instaló **claude-mem** (plugin comunitario, ~66k estrellas:
+captura observaciones de cada sesión en SQLite+ChromaDB local y las reinyecta) a nivel
+usuario como piloto personal.
+**Decisión (método v2.0):** NO se canoniza claude-mem todavía. Razones: (a) **oficial
+primero** — el host ya trae memoria nativa: campo `memory: project` por subagente
+(committeable, viaja con el repo) y auto-memory; un plugin de terceros solo entra como
+decisión declarada si lo nativo se queda corto CON EVIDENCIA; (b) **cero casos reales**
+dentro de un framework — el circuito prohíbe norma sin casuística.
+**Jerarquía de memoria (quién manda para qué — vigente desde ya):**
+1. `telemetria.py` → **eventos operativos** (escaladas, gates, correcciones). PROC-001.
+2. `normas/patrones.md` + aprendizajes → **doctrina curada** (QUAL-002). Única memoria que
+   los agentes consumen como norma.
+3. **Memoria nativa del host** (auto-memory; campo `memory` por agente) → continuidad de
+   trabajo entre sesiones ("en qué estábamos").
+4. **claude-mem** → recall conversacional **personal del humano** ("¿dónde vi esto?").
+   NUNCA fuente de doctrina: lo valioso que aparezca ahí se destila a patrones/CAS por el
+   flujo de siempre. Un agente no lee claude-mem.
+**Riesgos anotados del piloto claude-mem:** instalado a nivel usuario = captura TODAS las
+sesiones (incluidas las de cliente) en una BD personal local — revisar alcance y
+privacidad; inyección automática de contexto en cada arranque = coste de contexto no
+gobernado; memoria no curada puede contradecir doctrina curada (drift de conocimiento).
+**Piloto cerrado sin resultado (2026-10-08):** el agente sobre el que corría se retiró del
+ecosistema (ADR-006 de cognos-pbi). Si se retoma, el candidato natural es `auditor-proceso`,
+que hereda el registro de casuísticas.

@@ -1,6 +1,6 @@
 # CANON — Estándar de arquitectura de frameworks agénticos
 
-> **Versión:** 1.9 · **Estado:** vivo
+> **Versión:** 2.1 · **Estado:** vivo
 >
 > Documento maestro de **El Canon**: la doctrina transversal que todo framework agéntico
 > del ecosistema debe respetar. No es una camisa de fuerza — es un estándar que se hace
@@ -44,6 +44,21 @@ Canon apunta a su origen con una etiqueta **`Procede de: CAS-xx`** (solo el ID).
 **Condición → Norma.** Una regla es un par *cuándo aplica* → *qué exige*. La inteligencia
 está en la condición.
 
+### Etiqueta de fuente (enmienda de método, v2.0)
+
+Toda regla declara de dónde sale su autoridad con una línea **`Fuente:`**:
+
+- **`oficial`** — respaldada por la documentación del host (se cita la página de
+  code.claude.com/docs). Cambia cuando la doc cambia (PROC-003).
+- **`propia`** — doctrina nuestra, destilada de experiencia (`CAS-xx`). Legítima y
+  obligatoria dentro del ecosistema, pero **jamás se presenta como práctica de la
+  industria**. Puede ser más estricta que la doc; nunca contradecirla.
+
+**Regla del método:** ninguna regla nueva entra al Canon sin leer primero qué dice la doc
+oficial sobre su materia. Si la doc no la cubre → `propia`. Si la contradice → no entra.
+Origen: auditoría 2026-08-04 (`informes/2026-08-04-canon-vs-doc-oficial.md`), donde se
+detectó que v1.x canonizó como estándar convenciones nacidas de ensayo y error.
+
 ### Canal de declaración
 
 Un framework que se desvía de una regla `SHOULD`/`MAY` lo declara en
@@ -58,30 +73,38 @@ al Canon le falta una regla o una condición.
 
 ## Reglas
 
-### CANON-STRUCT-001 — Fuente única de la lógica del agente
+### CANON-STRUCT-001 — El fichero del agente ES la fuente única (autocontenido, se edita directo)
 - **Nivel:** MUST · **Categoría:** Estructura
+- **Fuente:** oficial — code.claude.com/docs/en/sub-agents.md, plugins-reference.md.
 - **Condición:** todo agente de cualquier framework.
-- **Norma:** la lógica del agente vive en **un solo fichero fuente**. La definición que
-  consume Claude Code (`.claude/agents/*.md`) **se genera** con un script generador, nunca
-  se edita a mano. No puede haber dos copias mantenidas a mano de las mismas instrucciones.
-- **Rationale:** elimina la deriva entre copias.
-- **Procede de:** CAS-04.
+- **Norma:** la lógica del agente vive en **un único fichero autocontenido**
+  `agents/<nombre>.md` — frontmatter (name, description, model, tools, skills…) + doctrina
+  en el cuerpo — y **ese fichero se edita directamente**. **Prohibido** mantener una segunda
+  copia de las instrucciones bajo cualquier forma: carpeta "fuente" aparte + carpeta
+  "generada", espejo en `.claude/agents/`, o generador que compile una en otra. El host
+  documenta edición directa (*"edit `.claude/agents/` directly"*, recarga en caliente) y no
+  contempla ningún paso de compilación.
+- **La metadata del porqué** (escalada, capa, notas de tier) que no es del runtime **no
+  ensucia el frontmatter del agente**: se registra en `decisiones/` (PROC-002).
+- **Rationale:** elimina la deriva entre copias **eliminando las copias**. v1.x exigía
+  fuente + definición generada por script; la auditoría contra la doc oficial
+  (2026-08-04) mostró que ese split creaba justo las dos copias que la regla quería evitar.
+- **Verificación (Curador):** la existencia de una carpeta `agentes/` fuente junto a
+  `agents/`, o de un generador de definiciones en uso, es drift. Un `.claude/agents/` de
+  proyecto con nombres homónimos a los del plugin es drift grave: **tapa en silencio** al
+  agente del plugin (doc oficial: *"project .claude/agents/ definitions override
+  same-named plugin agents"*).
+- **Procede de:** CAS-04; enmendada por auditoría 2026-08-04.
 
-### CANON-STRUCT-002 — El adaptador generado va inline, no como puntero
-- **Nivel:** SHOULD · **Categoría:** Estructura
-- **Condición:** al generar la definición que consume Claude Code desde la fuente (STRUCT-001).
-- **Norma:** el fichero generado **contiene la doctrina completa inline** (preámbulo
-  compartido + front-matter + lógica), no un puntero que remita a leer la fuente en runtime.
-- **Rationale:** fiabilidad de entrega. Con inline, el subagente recibe sus instrucciones
-  completas cargadas en contexto al invocarlo, garantizado. Un puntero apuesta a que el
-  subagente lea una ruta en runtime — round-trip extra y riesgo de omisión; su "ahorro" de
-  tokens es falso porque igual tiene que leer el fichero.
-- **Excepción declarada:** un agente de **uso único, una sola ubicación y no compilado**
-  puede escribirse inline a mano sin generador.
-- **Procede de:** CAS-04.
+### CANON-STRUCT-002 — DEROGADA (v2.0)
+- Regulaba el formato del fichero generado (inline vs puntero) del split fuente→generado de
+  STRUCT-001 v1.x. Al eliminarse el paso de generación, la regla **queda sin objeto**. El ID
+  se conserva por trazabilidad; no se reutiliza.
+- **Procede de:** CAS-04 · Derogada por auditoría 2026-08-04.
 
 ### CANON-STRUCT-003 — Motor y caso son repositorios distintos
 - **Nivel:** MUST · **Categoría:** Estructura
+- **Fuente:** propia — CAS-02/03/21/23 (la doc del host no legisla la relación motor/caso).
 - **Condición:** siempre.
 - **Norma:** el código de un framework (**motor**) y los datos/entregables de una ejecución
   concreta (**caso**) viven en **repos separados**. Un caso **referencia** la versión del
@@ -112,6 +135,9 @@ al Canon le falta una regla o una condición.
 
 ### CANON-STRUCT-004 — Anatomía canónica de un framework
 - **Nivel:** MUST (elementos base) · **Categoría:** Estructura
+- **Fuente:** mixta — las carpetas de componentes (`agents/`, `skills/`, `commands/`,
+  `hooks/`) son las oficiales del host; las propias (`contratos/`, `normas/`, `decisiones/`,
+  `rutinas/`, `scripts/`) son convención nuestra, permitida por el host (CAS-07).
 - **Condición:** todo repo que sea un **motor** (framework).
 - **Norma:** todo framework tiene una estructura mínima definida; abres cualquiera y sabes
   dónde está cada cosa. Elementos y su rol:
@@ -119,9 +145,8 @@ al Canon le falta una regla o una condición.
   | Elemento | Rol | Nivel |
   |---|---|---|
   | Punto de entrada del **AGENTE** | Enruta + reglas transversales + "lee X antes de actuar". **En un plugin** (STRUCT-006) son `commands/` y `skills/<n>/SKILL.md`; **en un repo suelto**, `CLAUDE.md` (que se auto-carga como contexto de proyecto). | **MUST** |
-  | `agentes/` | Fuente única de la lógica de los **agentes** (los que razonan; siempre con modelo — STRUCT-001/010). | **MUST** |
-  | `rutinas/` | Fuente de las **rutinas** deterministas (código sin modelo; el orquestador las lanza por Bash — STRUCT-010). | MUST si hay pasos deterministas |
-  | `.claude/agents/` | Definiciones **generadas** que consume Claude Code (STRUCT-001/002). | **MUST** |
+  | `agents/` | **Los agentes**: un fichero autocontenido por agente (frontmatter + doctrina), editado directo — es la carpeta nativa del host (STRUCT-001/010). | **MUST** |
+  | `rutinas/` | Fuente de las **rutinas** deterministas (código sin modelo; el orquestador las lanza por Bash — STRUCT-010). Convención propia; el host permite carpetas extra. | MUST si hay pasos deterministas |
   | `.canon/deviations.md` | Canal de declaración de desviaciones. | **MUST** |
   | `contratos/*.schema.json` | Frontera entre etapas (CONTR-001). | MUST si pipeline multi-etapa |
   | `normas/patrones.md` | Patrones con verificador; memoria de incidentes del framework (QUAL-002). | SHOULD |
@@ -134,6 +159,14 @@ al Canon le falta una regla o una condición.
 - **Regla de roles del punto de entrada:** cada fichero tiene **su público** y no compiten —
   **agente** (`commands/` + `skills/` en plugin; `CLAUDE.md` en repo suelto), **humano**
   (`README.md`) e **invocación/empaquetado** (`plugin.json`).
+- **Carpetas propias (contratos/, normas/, decisiones/, scripts/, rutinas/):** la doc oficial
+  ni las manda ni las prohíbe — su layout de ejemplo incluye `scripts/`, `LICENSE` y
+  `CHANGELOG.md`, y las skills admiten ficheros de apoyo. Son **convención propia declarada**:
+  equipaje inerte del plugin, accesible en runtime por `${CLAUDE_PLUGIN_ROOT}`.
+- **⚠️ Sombra de agentes:** un `.claude/agents/` en el proyecto (o usuario) con nombres
+  homónimos **tapa en silencio** a los agentes del plugin (doc oficial). Tras migrar a plugin,
+  esas copias se **purgan** (*"remove the original files to avoid duplicates"*). El Curador
+  las caza como drift grave.
 - **⚠️ Aviso de plataforma:** un `CLAUDE.md` en la **raíz de un plugin NO se auto-carga**
   como contexto — el validador oficial lo advierte. En un plugin, el contexto se envía por
   `skills/<nombre>/SKILL.md`, o se referencia explícitamente desde el `command`
@@ -143,20 +176,31 @@ al Canon le falta una regla o una condición.
   anatomía canónica es lo que hace al Canon inyectable y auditable.
 - **Procede de:** CAS-07.
 
-### CANON-STRUCT-005 — Conocimiento extenso → RAG compartido, nunca volcado ni copiado
-- **Nivel:** MUST · **Categoría:** Estructura
-- **Condición:** cuando el conocimiento que un agente debe consultar es **extenso**
-  (cientos/miles de reglas, corpus, catálogos) — demasiado para inyectarlo en el prompt.
-- **Norma:** no se vuelca en el prompt ni se copia en cada framework; se organiza como
-  **RAG compartido en `core/`**:
-  1. **Fuente de verdad versionable** — ficheros de reglas (`*.jsonl`), esquema magro, una
-     regla por línea. Es lo ÚNICO que se versiona.
-  2. **Índice vectorial regenerable** — una base vectorial embebida (p.ej. ChromaDB)
-     poblada desde la fuente de forma idempotente; **gitignored** (se regenera desde la
-     fuente, nunca al revés).
-  3. **Acceso por MCP** — un servidor expone una búsqueda semántica; los agentes consultan
-     **en el momento**, no cargan el corpus.
-  4. **Embedder por dominio**; una colección por dominio.
+### CANON-STRUCT-005 — El conocimiento se sirve por tamaño: embeber lo terse, referenciar lo medio, RAG solo lo enorme
+- **Nivel:** MUST (no volcar ni copiar) · SHOULD (elección de mecanismo) · **Categoría:** Estructura
+- **Fuente:** oficial (mecanismos 1–2: skills.md, memory.md) · propia (mecanismo 3, RAG: CAS-08/25/33).
+- **Condición:** todo conocimiento que un agente debe consultar (reglas, corpus, catálogos).
+- **Norma base (MUST):** un corpus no se vuelca en el prompt ni se copia en cada framework.
+- **Escalera de mecanismos (SHOULD, en este orden — el oficial primero):**
+  1. **Terse y pequeño** (decenas de reglas de una línea) → se **embebe/precarga** (campo
+     `skills:`; ver corolario).
+  2. **Medio** (documentos de referencia, guías) → **ficheros de apoyo junto al `SKILL.md`**,
+     referenciados desde él y cargados **solo cuando hacen falta** (*progressive disclosure*,
+     el mecanismo nativo del host: *"Move detailed reference material to separate files"*;
+     `SKILL.md` < 500 líneas). En repo suelto, además: `.claude/rules/` con `paths:` (reglas
+     que se activan por fichero tocado).
+  3. **Enorme y multi-consumidor** (miles de reglas, búsqueda por significado imprescindible)
+     → **RAG compartido**. El RAG **no es mandato del host** (su doc no lo prescribe): es
+     **decisión propia declarada**, justificada solo cuando la búsqueda semántica aporta de
+     verdad sobre el grep/referencia. Cuando se opta por él, se organiza así:
+     a. **Fuente de verdad versionable** — ficheros de reglas (`*.jsonl`), esquema magro, una
+        regla por línea. Es lo ÚNICO que se versiona.
+     b. **Índice vectorial regenerable** — una base vectorial embebida (p.ej. ChromaDB)
+        poblada desde la fuente de forma idempotente; **gitignored** (se regenera desde la
+        fuente, nunca al revés).
+     c. **Acceso por MCP** — un servidor expone una búsqueda semántica; los agentes consultan
+        **en el momento**, no cargan el corpus.
+     d. **Embedder por dominio**; una colección por dominio.
 - **Copyright:** si el conocimiento deriva de fuentes protegidas, se **parafrasea** (no
   literal), los originales nunca se versionan y el repo es privado.
 - **Rationale:** inyectar un corpus grande es inviable y copiarlo produce deriva.
@@ -172,7 +216,10 @@ al Canon le falta una regla o una condición.
 - **Procede de:** CAS-08, CAS-25, CAS-33.
 
 ### CANON-STRUCT-006 — Todo framework es un plugin de Claude Code
-- **Nivel:** MUST · **Categoría:** Estructura
+- **Nivel:** MUST (de casa) · **Categoría:** Estructura
+- **Fuente:** oficial como recomendación (*"Use plugins when: You want to share functionality
+  with your team"*, plugins.md); el MUST es decisión propia — el host considera igual de
+  válido `.claude/` suelto para proyecto único.
 - **Condición:** todo framework (motor).
 - **Norma:** la forma canónica de empaquetado es un **plugin de Claude Code**
   (`.claude-plugin/plugin.json` + `agents/` · `commands/` · `skills/` · `hooks/` ·
@@ -180,9 +227,8 @@ al Canon le falta una regla o una condición.
 - **Lo que el plugin resuelve de forma nativa** (por eso simplifica reglas previas):
   - **Namespace** → provee el prefijo de FORM-002/FORM-003 (`{fm}:{agente}`) y resuelve la
     colisión entre fm que interactúan **sin prefijos manuales ni abreviaturas**.
-  - **`agents/*.md` son nativos** → no hay paso de generación ni dilema puntero/inline:
-    **STRUCT-002 queda cubierto de forma nativa** y STRUCT-001 se cumple porque el fichero
-    fuente ES el que carga Claude Code.
+  - **`agents/*.md` son nativos** → el fichero que editas ES el que carga Claude Code
+    (STRUCT-001 v2.0); no existe paso de generación.
   - **`${CLAUDE_PLUGIN_ROOT}`** → scripts y hooks referencian ficheros propios **sin rutas
     absolutas** (elimina la fragilidad que STRUCT-002 condena).
   - Instalable, versionado y distribuible.
@@ -192,11 +238,17 @@ al Canon le falta una regla o una condición.
   y la capa de agentes (`agents/` nativo en vez de fuente + `.claude/agents/` generado).
 - **Alcance:** el plugin empaqueta la **lógica**; el **entorno** (Docker, BDs, servicios)
   queda fuera y se documenta aparte.
-- **Puerta principal = skill, no comando (SHOULD):** un framework-plugin **expone una skill**
-  (`skills/<acción>/SKILL.md`, con la `description` de disparo por lenguaje natural) como
-  puerta primaria — es lo que el modelo dispara solo cuando la petición del usuario encaja.
-  El comando (`commands/`) es la puerta **explícita** (el humano lo invoca) y, según la doc
-  oficial, formato **legacy**: complementa a la skill, no la sustituye.
+- **Puerta principal = skill (SHOULD, matiz corregido v2.0):** un framework-plugin **expone
+  una skill** (`skills/<acción>/SKILL.md`, `description` de disparo por lenguaje natural)
+  como puerta primaria. Matiz oficial: **commands y skills son hoy el mismo mecanismo**
+  (*"Custom commands have been merged into skills"*) — `commands/` sigue soportado pero para
+  lo nuevo se usa `skills/`; la puerta **solo-humano** no es una carpeta aparte, es un skill
+  con `disable-model-invocation: true`; ante colisión de nombre, gana el skill.
+- **Versionado del plugin (trampa documentada):** con `"version"` fija en `plugin.json`,
+  nadie recibe updates hasta subirla a mano. Para plugins internos en iteración, la doc
+  recomienda **dejar `version` sin declarar** (cada commit cuenta como versión). Nunca
+  declarar versión en plugin.json Y en la entrada del marketplace (la primera gana en
+  silencio).
 - **Aviso de plataforma (campos ignorados en plugin):** un subagente **empaquetado en un
   plugin IGNORA en silencio** los campos de frontmatter `hooks`, `mcpServers` y
   `permissionMode` (doc oficial del host). Ponerlos ahí no da error pero no hace nada. Los
@@ -209,6 +261,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-STRUCT-007 — Recurso transversal = fuente única: se consume, no se copia
 - **Nivel:** MUST · **Categoría:** Estructura
+- **Fuente:** propia el principio DRY (CAS-12/19/22/24); oficiales los mecanismos de consumo
+  (dependencies, symlinks en marketplace, MCP — ver abajo).
 - **Condición:** todo recurso que más de un framework necesita — normas de plataforma,
   herramientas (generadores, validadores, telemetría), conocimiento, agentes transversales.
 - **Norma:** un recurso transversal tiene **una sola fuente** en la capa compartida del
@@ -216,8 +270,14 @@ al Canon le falta una regla o una condición.
   MCP) — **nunca por copia manual**. Una copia manual no es un atajo: es una rama sin
   mantenimiento que va a derivar en silencio.
 - **Casos particulares ya legislados:** la lógica de agentes (STRUCT-001), el conocimiento
-  extenso (STRUCT-005) y la doctrina de consumo de la capa compartida (dev-tools por ruta
-  hermana; candados de runtime por plugin instalado global).
+  extenso (STRUCT-005) y los candados de runtime por plugin instalado global.
+- **⚠️ Mecanismos de consumo válidos (corregido v2.0):** un plugin **instalado no puede
+  referenciar fuera de su directorio** — la instalación lo copia a una caché y toda ruta
+  `../` (la vieja "ruta hermana" a `core/`) **muere** (doc oficial: *"Installed plugins
+  cannot reference files outside their directory"*). Los mecanismos sancionados son:
+  **`dependencies`** entre plugins (campo oficial con semver), **symlinks dentro del mismo
+  marketplace** (se dereferencian al copiar) y **MCP**. La ruta hermana solo vale en
+  desarrollo local con `--plugin-dir`.
 - **Recurso servido por MCP:** su servidor se **declara en el `.mcp.json` del plugin que lo
   provee** (la capa compartida), no en la configuración de usuario a mano. Instalar el plugin
   = tener el recurso, en cualquier máquina; el lanzador resuelve la ubicación real (variable
@@ -233,6 +293,7 @@ al Canon le falta una regla o una condición.
 
 ### CANON-STRUCT-008 — Capacidad compartida entre frameworks → motor compartido + adaptadores + contrato como IR
 - **Nivel:** SHOULD · **Categoría:** Estructura
+- **Fuente:** propia — CAS-17 (patrón compilador clásico; sin cobertura en la doc del host).
 - **Condición de disparo (estricta):** dos o más frameworks convergen en el mismo back-end
   **demostrado** — mismos roles de agente haciendo el mismo trabajo sobre el mismo tipo de
   artefacto (evidencia en tabla comparativa, no intuición).
@@ -251,6 +312,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-STRUCT-009 — Cero rutas absolutas en artefactos vivos
 - **Nivel:** MUST · **Categoría:** Estructura
+- **Fuente:** oficial (*"All paths must be relative to the plugin root"*; troubleshooting:
+  *"Path errors — Absolute paths used"* — plugins-reference.md) + CAS-23/28.
 - **Condición:** todo artefacto que un sistema **ejecuta o carga** — hooks, definiciones de
   agente, comandos, scripts, configuración, manifiestos.
 - **Norma:** una ruta a otro punto del ecosistema se expresa **relativa o derivada**, nunca
@@ -258,6 +321,10 @@ al Canon le falta una regla o una condición.
   plugin), `$CLAUDE_PROJECT_DIR` (relativa al proyecto), derivar de `__file__`/de la
   ubicación del propio fichero (scripts), o el payload del evento (hooks). Una variable de
   entorno con *fallback* cubre el recurso que vive fuera del árbol.
+- **Estado mutable (añadido v2.0, oficial):** un plugin **no escribe estado bajo su propia
+  raíz** — `${CLAUDE_PLUGIN_ROOT}` cambia con cada update (*"don't write state there"*). Los
+  caches, índices y venvs van en **`${CLAUDE_PLUGIN_DATA}`**, el directorio persistente por
+  plugin que sobrevive a las actualizaciones.
 - **Rationale:** una ruta absoluta es **deuda latente que no molesta hasta que algo se
   mueve** — y las operaciones estructurales (renombrar, mover, empaquetar, instalar) la
   cobran de golpe. Peor: una ruta muerta **en un hook** desactiva el candado **en silencio**
@@ -282,9 +349,13 @@ al Canon le falta una regla o una condición.
   - **Rutina con respaldo agéntico** — puede declarar `fallback: <tier>`: corre como código y
     **solo si el determinismo falla** escala a un agente. Es la forma operativa de
     "determinismo primero" (QUAL-001).
-- **Anatomía:** los agentes viven en `agentes/`, las rutinas en `rutinas/` (STRUCT-004). La
-  marca `tipo: rutina` la hace explícita: el generador la salta **por declaración**, no por
-  deducir `model: none` de casualidad.
+- **Fuente:** propia (CAS-31), alineada con doctrina oficial (*"The bundled script does the
+  work while Claude handles orchestration"*; hooks = control determinista). El host resuelve
+  lo mismo con scripts dentro de skills + hooks; la carpeta `rutinas/` y el vocabulario son
+  convención nuestra declarada.
+- **Anatomía:** los agentes viven en `agents/`, las rutinas en `rutinas/` (STRUCT-004). La
+  marca `tipo: rutina` la hace explícita por declaración, no por deducir `model: none` de
+  casualidad.
 - **Nombre (FORM-001/002):** la rutina se nombra **igual que el agente** —
   `{fm}-{acción}[-{objeto}]`, stem = verbo de acción— pero **no puede vestir un rol de juicio
   que no ejerce**. `auditor`, `diagnosticador`, `verificador`, `mapeador`, `arquitecto` son
@@ -302,13 +373,15 @@ al Canon le falta una regla o una condición.
   razona de verdad el sistema**, infla el coste percibido y esconde dónde está el juicio real.
   Separar las especies hace **auditable la frontera juicio/determinismo** — el eje sobre el
   que gira todo el Canon (QUAL-001).
-- **Verificación (Curador):** una ficha en `agentes/` con `model: none` es drift (es una
+- **Verificación (Curador):** una ficha en `agents/` con `model: none` es drift (es una
   rutina mal ubicada); una ficha con stem de rol-de-juicio y `model: none` es doble drift
   (nombre que miente + especie equivocada).
 - **Procede de:** CAS-31.
 
 ### CANON-FORM-001 — La identidad del agente es su función, no su posición
 - **Nivel:** MUST · **Categoría:** Forma
+- **Fuente:** propia — CAS-05 (la doc solo fija formato — kebab, sin `:` — no semántica;
+  sus ejemplos, `code-reviewer`/`debugger`, son consistentes con esta regla).
 - **Condición:** todo agente.
 - **Norma:** el **nombre** del agente identifica su **función**, no su posición en el
   pipeline. El ordinal de secuencia **no forma parte de la identidad**. El orden es
@@ -323,6 +396,7 @@ al Canon le falta una regla o una condición.
 
 ### CANON-FORM-002 — Vocabulario canónico de roles compartido entre frameworks
 - **Nivel:** MUST · **Categoría:** Forma
+- **Fuente:** propia — CAS-05/06/13/27/30/32 (sin cobertura oficial).
 - **Condición:** todo agente cuya función tenga un rol canónico definido (Apéndice A).
 - **Norma:** la misma función se nombra **igual en todos los frameworks**, con el patrón
   **`{prefijo-proyecto}-{funcion-canonica}`** (kebab-case en la definición generada, mismo
@@ -365,6 +439,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-FORM-003 — Nomenclatura del framework
 - **Nivel:** MUST · **Categoría:** Forma
+- **Fuente:** mixta — el kebab-case es requisito duro del sync con el marketplace de
+  claude.ai (plugin-marketplaces.md); el resto es propia (CAS-18).
 - **Condición:** todo framework (motor).
 - **Norma:** el nombre del framework/repo es **kebab-case y descriptivo de su dominio o
   capacidad** (no del "cómo" ni de una tecnología efímera). Un mismo framework tiene **un
@@ -377,6 +453,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-BEHAV-001 — Modo Sonda: bisección por reconstrucción cuando el error persiste y los gates están en verde
 - **Nivel:** MUST · **Categoría:** Comportamiento
+- **Fuente:** propia — CAS-01 (lo más cercano en la doc: *"After two failed corrections,
+  `/clear` and write a better initial prompt"* — compatible, otro ámbito).
 - **Condición (disparador, regla dura):** al **TERCER intento fallido** de corregir el
   MISMO síntoma — o a la SEGUNDA verificación de salud en ROTO sin ningún validador en rojo.
   En ese punto queda PROHIBIDO seguir reintentando o teorizando.
@@ -403,11 +481,20 @@ al Canon le falta una regla o una condición.
 
 ### CANON-BEHAV-002 — Tier de modelo por agente y escalada registrada
 - **Nivel:** MUST · **Categoría:** Comportamiento
+- **Fuente:** mixta — el routing por coste es oficial (*"Control costs by routing tasks to
+  faster, cheaper models like Haiku"*, sub-agents.md); la **escalera de escalada por fallo es
+  patrón propio** (la doc solo escala por disponibilidad o por fase, nunca por fallo de
+  calidad) — CAS-11.
 - **Condición:** todo agente ejecutado por el orquestador.
 - **Norma:** cada agente declara su **tier** en el front-matter (`model:`) y el orquestador
   lo respeta. Ante fallo de verificación, la tarea se rehace **un peldaño más arriba**, con
   un máximo de intentos por peldaño acotado; si el tier máximo falla → **PARADA + gate
   humano**. Toda escalada se registra en telemetría.
+- **Segundo eje (oficial, MAY):** el campo `effort` del agente permite abaratar sin cambiar
+  de modelo (mismo tier, esfuerzo bajo para pasos mecánicos).
+- **⚠️ Aviso de plataforma:** la variable `CLAUDE_CODE_SUBAGENT_MODEL` **aplasta el `model:`
+  de TODOS los agentes en silencio** (subagentes, teams y workflows). El Curador/doctor debe
+  comprobar que no esté definida en los entornos del ecosistema.
 - **Rationale:** el tier barato hace lo mecánico sin sacrificar calidad (escala solo cuando
   hace falta), con trazabilidad.
 - **Procede de:** CAS-11.
@@ -415,9 +502,16 @@ al Canon le falta una regla o una condición.
 ### CANON-BEHAV-003 — Radio de daño: cada agente declara sus `tools` (mínimo privilegio)
 - **Nivel:** MUST · **Categoría:** Comportamiento
 - **Condición:** todo agente.
+- **Fuente:** oficial el principio (*"Limit tool access: grant only necessary permissions
+  for security and focus"*, sub-agents.md); la cláusula "sin Bash para no-ejecutores" es
+  **endurecimiento propio** (el ejemplo oficial de revisor de solo-lectura sí lleva Bash
+  para `git diff`).
 - **Norma:** cada agente declara en el front-matter las **herramientas exactas** que su
   función necesita (`tools:`). El que **no ejecuta nada NO lleva `Bash`**; el que construye,
   mide o corre gates lo lleva, y para él la red es el gate, no la puerta.
+- **Mecanismos complementarios (oficiales, MAY):** `disallowedTools:` (denylist, se aplica
+  antes que `tools:` — más limpio cuando solo se quita escritura o un MCP) y hooks
+  `PreToolUse` como candado más fino que la lista de herramientas.
 - **Rationale:** los hooks se disparan por HERRAMIENTA. Un agente con `Bash` puede escribir
   por `open().write()` **sin pasar por Write/Edit** — y ningún hook lo ve. Acotar `tools` es
   la **única mitigación real** de esa grieta: quien no puede ejecutar, no puede escaparse de
@@ -427,6 +521,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-CONTR-001 — Contratos-como-frontera entre etapas; contrato aprobado = inmutable
 - **Nivel:** MUST · **Categoría:** Contratos
+- **Fuente:** propia — CAS-15. Respaldo adyacente oficial: los workflows dinámicos tipan la
+  salida de cada agente con `schema` (JSON Schema) — el mismo principio, nativo.
 - **Condición:** todo traspaso entre etapas/agentes de un pipeline.
 - **Norma:** la frontera entre etapas es un **contrato explícito con esquema** (`*.schema.json`);
   un agente trabaja **contra el contrato en disco, no contra su memoria**. Un **contrato
@@ -437,6 +533,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-QUAL-001 — Determinismo primero: lo calculable va en script, el LLM pone el juicio
 - **Nivel:** MUST · **Categoría:** Calidad
+- **Fuente:** oficial (*"Give Claude a check it can run: tests, a build, a screenshot"*;
+  *"If you can't verify it, don't ship it"* — best-practices.md) + CAS-14.
 - **Condición:** siempre que un resultado sea verificable/medible de forma determinista.
 - **Norma:** validadores, extractores y mediciones van en **script**, con delta exacto; el
   LLM aporta **juicio**, no cálculo. **Prohibido iterar a ciegas** contra capturas o salidas
@@ -449,6 +547,9 @@ al Canon le falta una regla o una condición.
 
 ### CANON-QUAL-002 — Todo bug corregido se documenta como patrón, en el momento, antes de cerrar
 - **Nivel:** MUST · **Categoría:** Calidad
+- **Fuente:** propia — CAS-10. (Contrapeso oficial a vigilar: la doc manda PODAR lo que no
+  previene errores — el patrón se acumula en `normas/`, no en el contexto siempre-cargado, y
+  se poda igual.)
 - **Condición:** cada vez que se corrige un bug o se descubre una trampa.
 - **Norma:** ANTES de dar el fix por cerrado se añade un patrón (elemento · síntoma · causa
   · fix) en `normas/patrones.md`, **inmediatamente después del fix** con el detalle fresco —
@@ -459,6 +560,9 @@ al Canon le falta una regla o una condición.
 
 ### CANON-QUAL-003 — Las reglas se imponen por máquina: gates bloqueantes y hooks, no buena voluntad
 - **Nivel:** MUST · **Categoría:** Calidad
+- **Fuente:** oficial el principio (*"Unlike CLAUDE.md instructions which are advisory,
+  hooks are deterministic"*; *"Put guardrails in hooks"* — best-practices.md,
+  features-overview.md) + CAS-09/29.
 - **Condición:** toda norma verificable de forma determinista.
 - **Norma:** una norma con verificador se impone con un **gate** o un **hook**, nunca como
   consejo:
@@ -468,20 +572,39 @@ al Canon le falta una regla o una condición.
     si la norma no se cumple, con el **delta exacto** en el mensaje.
   - Un bloqueo **no se esquiva: se corrige**. El humano **nunca** es el canal de detección.
 - **Estándar de hook (obligatorio para todo hook del ecosistema):**
+  **Fuente:** oficial — hooks.md, hooks-guide.md (contrato de E/S corregido en v2.0; la
+  cláusula anterior sobre stdout era técnicamente falsa).
   1. **UTF-8 en stdio** siempre (Windows arranca en cp1252; un acento o un emoji mata el
      hook en silencio). `reconfigure(encoding="utf-8")` al inicio.
-  2. **Salida al humano por `systemMessage`** (JSON del hook); el stdout plano solo alimenta
-     el contexto del agente y **no se ve en pantalla**. Contexto para el agente →
-     `additionalContext`.
+  2. **Contrato de salida y exit codes (el del host, exacto):**
+     - **Bloquear = `exit 2` + motivo por `stderr`** (el stderr llega al agente como error).
+       **`exit 1` NO bloquea**: es error no-bloqueante y la acción PROCEDE — un gate que
+       devuelve 1 es un candado de papel.
+     - **No mezclar canales:** con `exit 2` el JSON de stdout **se ignora**. O bloqueas por
+       exit 2 + stderr, o controlas por `exit 0` + JSON (`permissionDecision`, `decision`).
+     - **El stdout plano NO alimenta al agente** salvo en tres eventos (`UserPromptSubmit`,
+       `UserPromptExpansion`, `SessionStart`); en el resto va al debug log. Contexto para el
+       agente → `additionalContext` (JSON); aviso al humano → `systemMessage` (JSON).
+     - Tope de 10.000 caracteres por salida; los informes largos van a fichero con preview.
   3. **Auto-limitado:** un hook global actúa solo en su ámbito y **calla fuera** (exit 0 sin
      salida) — un hook que molesta donde no toca es ruido.
   4. **Fallo-seguro:** un hook informativo **jamás** rompe el arranque; ante excepción o
      binario ausente, avisa y sale 0. (Un hook *bloqueante* sí bloquea — con delta exacto.)
+  5. **Límites del candado (documentados por el host):** un matcher de Write/Edit **no ve**
+     los cambios hechos por Bash (`sed -i`, `open().write()`) — la mitigación oficial es un
+     **Stop hook** que escanee el árbol (`git status --porcelain`) una vez por turno. Un Stop
+     hook se **anula tras 8 bloqueos consecutivos** (parsear `stop_hook_active`). Para un
+     allow/deny duro, el host prefiere el **sistema de permisos** sobre un hook (el filtro
+     `if` de hooks "falla abierto"). A favor: los hooks disparan **también dentro de
+     subagentes** (con `agent_type` en el input → enforcement por tipo de agente) y
+     **aprietan pero nunca aflojan**, incluso en bypassPermissions.
 - **Rationale:** los consejos se saltan; una regla sin candado se incumple tarde o temprano.
 - **Procede de:** CAS-09, CAS-29.
 
 ### CANON-QUAL-004 — El validador oficial de la plataforma manda; validar es parsear, no inspeccionar
 - **Nivel:** MUST · **Categoría:** Calidad
+- **Fuente:** oficial (*"Run `claude plugin validate`"* antes de publicar; `--strict` para
+  CI — plugins.md) + CAS-19.
 - **Condición:** siempre que se genere o edite un artefacto que **otro sistema consume**
   (definiciones de agente, manifiestos, configuración, esquemas).
 - **Norma:**
@@ -501,6 +624,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-PROC-001 — Telemetría obligatoria
 - **Nivel:** MUST · **Categoría:** Proceso
+- **Fuente:** propia — CAS-12 (el host ofrece OpenTelemetry para uso/coste; nuestra
+  telemetría de correcciones/escaladas/gates es otra capa, sin cobertura oficial).
 - **Condición:** toda corrección del usuario, escalada de tier y resultado de gate.
 - **Norma:** se registra en telemetría. Los eventos de cada proyecto viven en SU repo; el
   resumen agrega entre repos. El motor de telemetría es una **herramienta compartida de
@@ -510,6 +635,7 @@ al Canon le falta una regla o una condición.
 
 ### CANON-PROC-002 — Paper trail: ADR para decisiones, commit de cierre para "hecho"
 - **Nivel:** MUST · **Categoría:** Proceso
+- **Fuente:** propia — CAS-11 (práctica general de ingeniería; sin cobertura en la doc del host).
 - **Condición:** toda decisión de arquitectura y todo cierre de trabajo.
 - **Norma:** las decisiones van en ADRs (`decisiones/`), la evidencia en el expediente del
   caso. **Un trabajo sin commit de cierre no está cerrado** — commitear al cerrar cada
@@ -519,6 +645,8 @@ al Canon le falta una regla o una condición.
 
 ### CANON-PROC-003 — Revisión periódica de la especificación del host
 - **Nivel:** SHOULD · **Categoría:** Proceso
+- **Fuente:** propia — CAS-26. La auditoría 2026-08-04 (Canon v2.0) es el caso de uso que
+  la valida: reveló 6 reglas desalineadas y 15 capacidades sin usar.
 - **Condición:** el ecosistema se apoya en una plataforma anfitriona (Claude Code) que
   evoluciona por su cuenta.
 - **Norma:** el **Curador** revisa periódicamente la spec oficial del host y reporta el
@@ -558,7 +686,6 @@ Roles canónicos (el stem es el mismo en todos los frameworks; el prefijo lo da 
 - `corrector` — aplica el fix al tier de la etapa fallida.
 - `auditor` — audita el proceso/config/modelo completo.
 - `pulidor` — pulido/QA final.
-- `cronista` — transversal: registra la crónica de la corrida (mismo agente en todos los frameworks; lo inyecta el generador).
 
 *(El mapeo de qué framework realiza hoy cada rol vive en `CASUISTICAS.md` → CAS-16.)*
 
@@ -603,7 +730,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 1. **`CLAUDE.md`** (STRUCT-004) — punto de entrada del agente: enruta + hereda el Canon + "lee X antes de actuar".
 2. **`contratos/*.schema.json`** (CONTR-001) — se define la **frontera entre etapas ANTES** de escribir agentes. El contrato es el esqueleto del pipeline.
 3. **Vocabulario de agentes** (FORM-001/002) — se nombran por función canónica; el **orden** va en el manifiesto, nunca en el nombre.
-4. **`agentes/*.md`** (STRUCT-001) — la lógica, una fuente por agente. Las definiciones de `.claude/agents/` se **generan inline** (STRUCT-002) con el generador de `core/`.
+4. **`agents/*.md`** (STRUCT-001) — un fichero **autocontenido** por agente: frontmatter del runtime (name/description/model/tools/skills) + doctrina en el cuerpo. Se edita directo; el porqué de cada tier va a `decisiones/` (PROC-002).
 5. **`scripts/` validadores** (QUAL-001) — lo calculable primero: cada tipo de error, su validador con delta exacto.
 6. **Gates y hooks** (QUAL-003) — se cablean los validadores como gate de cierre y hooks (bloqueo en escritura/commit).
 7. **`normas/patrones.md`** (QUAL-002) — nace vacío; se llena con cada bug. Es la memoria viva del framework.
@@ -617,7 +744,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 
 ## Apéndice C — Glosario de conceptos
 
-- **Agente** — paso del workflow que aporta **juicio**; SIEMPRE lleva modelo; su lógica vive en `agentes/`, Claude Code lo invoca desde `.claude/agents/` (STRUCT-010).
+- **Agente** — paso del workflow que aporta **juicio**; SIEMPRE lleva modelo; vive como fichero autocontenido en `agents/` — el mismo que Claude Code carga (STRUCT-001/010).
 - **Rutina** — paso del workflow que aporta **determinismo**: código sin modelo (`model: none`, `tipo: rutina`) que el orquestador lanza por Bash; vive en `rutinas/`. Su radio de daño está en el Bash que la ejecuta, no en ella (STRUCT-010).
 - **Rutina con respaldo agéntico** — rutina con `fallback: <tier>`: corre como código y solo escala a un agente si el determinismo falla. La forma operativa de "determinismo primero".
 - **Orquestador** — coordina el pipeline: lanza a los demás (agentes por `Agent()`, rutinas por Bash) en orden, aplica tiers, gestiona la escalada.
@@ -665,6 +792,8 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 | 1.7 | **Corolario de escisión en FORM-002** (CAS-30, circuito ascendente desde fabric-stack): dos agentes del mismo rol escinden si difieren en radio de daño/`tools`, tipo de artefacto o candados; se unifican si coinciden en los tres. |
 | **1.8** | **La rutina entra al Canon como especie de primera clase.** +STRUCT-010 (agente = juicio + modelo; rutina = código determinista `model: none` en `rutinas/`, lanzada por Bash; su radio de daño vive en el Bash del orquestador; forma con `fallback` agéntico). Corolario en QUAL-001, fila en la anatomía STRUCT-004, punto 5 del vocabulario (la rutina no viste rol de juicio: un `auditor` sin modelo es `recolector`), glosario. **Alinea el número de doctrina con el del plugin** (venía arrastrando 1.1 mientras el texto ya iba por 1.7). Origen: CAS-31. |
 | **1.9** | **El tier no es eje de escisión (CAS-32).** Cláusula en el corolario de FORM-002: dos agentes que solo difieren en tier/juicio-requerido se fusionan; el tier lo elige el orquestador al invocar (o la escalada), no la identidad. Aplicado: `constructor-tablas-simples`+`-complejas` → `constructor-tablas` en cognos-pbi. |
+| **2.0** | **Auditoría integral contra la doc oficial del host** (16 páginas leídas con cita; `informes/2026-08-04-canon-vs-doc-oficial.md`). **Enmienda de método:** toda regla declara su `Fuente:` (oficial+URL / propia+CAS) y ninguna regla nueva entra sin leer la doc primero. **STRUCT-001 reescrita** (el fichero `agents/*.md` autocontenido ES la fuente; prohibido el split fuente/generado — contradecía el flujo documentado). **STRUCT-002 DEROGADA** (sin generador, sin objeto). STRUCT-004: anatomía con `agents/` único + aviso de sombra de `.claude/agents/`. STRUCT-005: escalera de mecanismos con el oficial primero (embeber terse / referenciar medio / RAG solo enorme, como decisión propia declarada). STRUCT-006: MUST reetiquetado como regla de casa; commands+skills = mismo mecanismo; trampa del versionado. STRUCT-007: muere la "ruta hermana" (la caché de instalación la rompe); mecanismos válidos: dependencies/symlink-en-marketplace/MCP. STRUCT-009: estado mutable → `${CLAUDE_PLUGIN_DATA}`. BEHAV-002: escalada etiquetada patrón propio + aviso `CLAUDE_CODE_SUBAGENT_MODEL`. BEHAV-003: fuente oficial + `disallowedTools`/PreToolUse. QUAL-003: contrato de hooks corregido (exit 2+stderr bloquea, exit 1 NO, JSON ignorado con exit 2, stdout solo 3 eventos, Stop cap 8, bypass de Bash → Stop hook). |
+| 2.1 | **Retira `cronista` del vocabulario y del ecosistema** (ADR-006 de cognos-pbi, 2026-10-08). Lo sustituye un paso, no un agente: el **registro de casuísticas** del `auditor-proceso` (captura desde señales deterministas, promoción a patrón al verse en 2 casos). Se conserva el principio de pbi-stack P85: el registro lo hace un agente aparte, no la sesión. |
 
 > **Circuito ascendente:** una casuística nueva bien documentada es candidata a destilarse
 > en principio. La promoción se registra aquí con su `CAS-xx` de origen. El framework

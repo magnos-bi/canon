@@ -20,17 +20,21 @@ sys.stdout.reconfigure(encoding="utf-8")
 STEMS = ("orquestador", "arquitecto", "extractor", "descubridor", "inventariador",
          "mapeador", "clasificador", "contador", "capturador", "ejecutor", "parser",
          "parseador", "analizador", "constructor", "migrador", "diagnosticador",
-         "redactor", "verificador", "corrector", "auditor", "pulidor", "recolector",
-         "cronista")
+         "redactor", "verificador", "corrector", "auditor", "pulidor", "recolector")
 
 
 def hallar_fuentes(fm):
-    """Devuelve (orquestador_path, {nombre: path}) de agentes+rutinas fuente."""
+    """Devuelve (orquestador_path, {nombre: path}) de agentes+rutinas.
+
+    v2.0 (CANON-STRUCT-001): los agentes viven autocontenidos en `agents/`; el
+    orquestador (no es subagente) vive como fichero de apoyo del skill
+    (`skills/*/orquestador.md`). Se conservan los patrones legacy para poder
+    auditar frameworks aún no migrados."""
     cand_dirs = []
-    for pat in ("agentes", "rutinas"):
-        cand_dirs += [d for d in fm.rglob(pat) if d.is_dir() and ".git" not in d.parts]
-    # frameworks legacy con carpeta ordinal (03_Agentes)
-    for d in fm.rglob("0*_[Aa]gentes"):
+    for pat in ("agents", "rutinas", "agentes"):        # agentes = legacy
+        cand_dirs += [d for d in fm.rglob(pat) if d.is_dir()
+                      and ".git" not in d.parts and "_cuarentena" not in d.parts]
+    for d in fm.rglob("0*_[Aa]gentes"):                  # legacy ordinal
         if d.is_dir() and ".git" not in d.parts:
             cand_dirs.append(d)
     nombres, orq = {}, None
@@ -41,15 +45,20 @@ def hallar_fuentes(fm):
                 orq = p
             else:
                 nombres[st] = p
+    # v2.0: el orquestador junto al skill (tiene prioridad sobre uno legacy)
+    for p in fm.glob("skills/*/orquestador.md"):
+        orq = p
+        break
     return orq, nombres
 
 
 def refs_en(texto):
-    """Tokens entre backticks que parecen nombre de agente/rutina (empiezan por un stem)."""
+    """Tokens entre backticks que parecen nombre de agente/rutina: empiezan por un stem,
+    o por un prefijo de plugin + stem (`odoo-inventariador` — FORM-002)."""
     out = set()
     for tok in re.findall(r"`([a-z][a-z0-9]+(?:-[a-z0-9]+)*)`", texto):
-        base = tok.split("-")[0]
-        if base in STEMS:
+        partes = tok.split("-")
+        if partes[0] in STEMS or (len(partes) > 1 and partes[1] in STEMS):
             out.add(tok)
     return out
 
