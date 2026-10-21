@@ -1,6 +1,5 @@
 {
   "name": "canon",
-  "version": "1.10.0",
   "description": "La capa de gobernanza del ecosistema Magnos BI: el CANON.md (la constitución: 24 reglas con IDs, niveles RFC y condiciones), las CASUISTICAS (la experiencia de la que se destiló) y el Curador — el agente auditor de solo-lectura que emite informes de conformidad por framework con los tres estados: conforme, desviación declarada, drift silencioso.",
   "author": {
     "name": "Magnos BI"

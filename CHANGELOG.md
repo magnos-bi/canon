@@ -1,4 +1,6 @@
 # Changelog — canon
+## 1.11.0 (2026-10-18)
+- **+CANON-BEHAV-004 (CAS-36): los candados se acotan al motor del caso.** Un hook aplica su doctrina solo a rutas de su motor (`.canon/caso.md`); sin caso, falla cerrado. Función común `core/scripts/motor_del_caso.py`.
 ## 1.10.0 (2026-08-04)
 - +Corolario preload en STRUCT-005 (CAS-33): skills: embebe entero -> solo lo terse; lo extenso se referencia/RAG. +Aviso en STRUCT-006 (CAS-34): en plugin se ignoran hooks/mcpServers/permissionMode del frontmatter; Curador nuevo chequeo chk_campos_ignorados_plugin.
 ## 1.9.1 (2026-08-03)

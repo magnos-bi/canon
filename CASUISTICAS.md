@@ -536,3 +536,24 @@ gobernado; memoria no curada puede contradecir doctrina curada (drift de conocim
 **Piloto cerrado sin resultado (2026-10-08):** el agente sobre el que corría se retiró del
 ecosistema (ADR-006 de cognos-pbi). Si se retoma, el candidato natural es `auditor-proceso`,
 que hereda el registro de casuísticas.
+
+## CAS-36 — Un candado de un framework bloqueaba el trabajo legítimo de otro
+**Estado:** destilada → **CANON-BEHAV-004** (2026-10-18).
+**Origen:** primera construcción real de un modelo con cognos-pbi (caso `cognos-pbi.S103_02`) en una
+máquina con todos los plugins del ecosistema instalados. Los constructores, al escribir TMDL en
+`04-PowerBI/S103_02.SemanticModel/`, chocaron con dos hooks que no eran de su framework:
+1. **pbi-stack `hook_contrato_pre.py`:** bloquea TMDL a disco si hay *cualquier* Power BI Desktop
+   abierto (su paradigma es el modelo vivo por TOM). Correcto para pbi-stack; para cognos-pbi, cuyo
+   flujo normal es TMDL a disco, solo es un riesgo si Desktop tiene abierto ESE proyecto.
+2. **auditorias-bi `hook_prohibiciones.py`:** bloquea toda escritura en `*.SemanticModel/` y
+   `*.Report/` fuera de `Auditoria/_agente/` (la auditoría no toca el `.pbip` del cliente). Se
+   disparaba en una construcción donde no había ninguna auditoría.
+Los agentes no saltaron ningún candado (bien); el bloqueo exigió decisión humana dos veces.
+**Causa:** los hooks de un plugin corren en toda la sesión y decidían por tipo de fichero, no por
+dueño del trabajo. **Corrección:** cada hook pregunta primero el motor del caso (`.canon/caso.md`)
+y aplica su doctrina solo a lo suyo; sin caso declarado, falla cerrado. Probado en los dos sentidos
+(8 escenarios: construcción de cognos-pbi pasa; auditoría declarada, proyecto con `Auditoria/` y
+`.pbip` sin caso siguen bloqueados).
+**Hallazgo colateral:** los plugins corren desde copias instaladas (`~/.claude/plugins/cache`) muy
+atrasadas respecto al repo (cognos-pbi 0.9.0 instalado frente a 0.16.0 en el repo). Una corrección
+en el repo no tiene efecto hasta actualizar el plugin.
