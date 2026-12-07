@@ -1,6 +1,6 @@
 # CANON — Estándar de arquitectura de frameworks agénticos
 
-> **Versión:** 2.1 · **Estado:** vivo
+> **Versión:** 2.3 · **Estado:** vivo
 >
 > Documento maestro de **El Canon**: la doctrina transversal que todo framework agéntico
 > del ecosistema debe respetar. No es una camisa de fuerza — es un estándar que se hace
@@ -618,8 +618,15 @@ al Canon le falta una regla o una condición.
      `if` de hooks "falla abierto"). A favor: los hooks disparan **también dentro de
      subagentes** (con `agent_type` en el input → enforcement por tipo de agente) y
      **aprietan pero nunca aflojan**, incluso en bypassPermissions.
+- **Comprobación ADR por ADR (v2.3, CAS-37):** cada ADR declara en su cabecera qué lo hace cumplir:
+  `**Candado:** <fichero>[::<prueba>], …` · `**Candado:** ninguno — <motivo>` (deuda a la vista) ·
+  `**Candado:** no aplica — <motivo>` (no es una regla). `canon/scripts/candados_adr.py` lo
+  comprueba: el fichero existe, **nombra el ADR** (candado y ADR se citan mutuamente) y, con
+  `--ejecutar`, la prueba pasa (una omitida no pasa; el framework dice cómo se lanza una prueba en
+  `.canon/candados.json`). Un ADR sin la línea, o con un candado roto, es drift silencioso y no se
+  puede declarar en bloque en `deviations.md`: la deuda se declara ADR por ADR con «ninguno».
 - **Rationale:** los consejos se saltan; una regla sin candado se incumple tarde o temprano.
-- **Procede de:** CAS-09, CAS-29.
+- **Procede de:** CAS-09, CAS-29, CAS-37.
 
 ### CANON-QUAL-004 — El validador oficial de la plataforma manda; validar es parsear, no inspeccionar
 - **Nivel:** MUST · **Categoría:** Calidad
@@ -813,6 +820,7 @@ gobierna. Es la operacionalización de STRUCT-004: no "qué carpetas hay" sino "
 | **1.8** | **La rutina entra al Canon como especie de primera clase.** +STRUCT-010 (agente = juicio + modelo; rutina = código determinista `model: none` en `rutinas/`, lanzada por Bash; su radio de daño vive en el Bash del orquestador; forma con `fallback` agéntico). Corolario en QUAL-001, fila en la anatomía STRUCT-004, punto 5 del vocabulario (la rutina no viste rol de juicio: un `auditor` sin modelo es `recolector`), glosario. **Alinea el número de doctrina con el del plugin** (venía arrastrando 1.1 mientras el texto ya iba por 1.7). Origen: CAS-31. |
 | **1.9** | **El tier no es eje de escisión (CAS-32).** Cláusula en el corolario de FORM-002: dos agentes que solo difieren en tier/juicio-requerido se fusionan; el tier lo elige el orquestador al invocar (o la escalada), no la identidad. Aplicado: `constructor-tablas-simples`+`-complejas` → `constructor-tablas` en cognos-pbi. |
 | **2.0** | **Auditoría integral contra la doc oficial del host** (16 páginas leídas con cita; `informes/2026-08-04-canon-vs-doc-oficial.md`). **Enmienda de método:** toda regla declara su `Fuente:` (oficial+URL / propia+CAS) y ninguna regla nueva entra sin leer la doc primero. **STRUCT-001 reescrita** (el fichero `agents/*.md` autocontenido ES la fuente; prohibido el split fuente/generado — contradecía el flujo documentado). **STRUCT-002 DEROGADA** (sin generador, sin objeto). STRUCT-004: anatomía con `agents/` único + aviso de sombra de `.claude/agents/`. STRUCT-005: escalera de mecanismos con el oficial primero (embeber terse / referenciar medio / RAG solo enorme, como decisión propia declarada). STRUCT-006: MUST reetiquetado como regla de casa; commands+skills = mismo mecanismo; trampa del versionado. STRUCT-007: muere la "ruta hermana" (la caché de instalación la rompe); mecanismos válidos: dependencies/symlink-en-marketplace/MCP. STRUCT-009: estado mutable → `${CLAUDE_PLUGIN_DATA}`. BEHAV-002: escalada etiquetada patrón propio + aviso `CLAUDE_CODE_SUBAGENT_MODEL`. BEHAV-003: fuente oficial + `disallowedTools`/PreToolUse. QUAL-003: contrato de hooks corregido (exit 2+stderr bloquea, exit 1 NO, JSON ignorado con exit 2, stdout solo 3 eventos, Stop cap 8, bypass de Bash → Stop hook). |
+| 2.3 | **QUAL-003 se comprueba ADR por ADR** (CAS-37, 2026-12-07). Antes el check daba «conforme» con que el framework tuviera un hook cualquiera; los 54 ADR de los cuatro frameworks resultaron sin candado declarado. Cada ADR declara el suyo y `candados_adr.py` lo verifica. |
 | 2.2 | **+BEHAV-004: los candados se acotan al motor del caso** (CAS-36, 2026-10-18). Origen: la primera construcción real de cognos-pbi con varios plugins instalados chocó con el hook de auditorías (solo lectura del `.pbip` auditado) y con el de pbi-stack (modelo vivo con Desktop). Función común `core/scripts/motor_del_caso.py`. |
 | 2.1 | **Retira `cronista` del vocabulario y del ecosistema** (ADR-006 de cognos-pbi, 2026-10-08). Lo sustituye un paso, no un agente: el **registro de casuísticas** del `auditor-proceso` (captura desde señales deterministas, promoción a patrón al verse en 2 casos). Se conserva el principio de pbi-stack P85: el registro lo hace un agente aparte, no la sesión. |
 

@@ -557,3 +557,18 @@ y aplica su doctrina solo a lo suyo; sin caso declarado, falla cerrado. Probado 
 **Hallazgo colateral:** los plugins corren desde copias instaladas (`~/.claude/plugins/cache`) muy
 atrasadas respecto al repo (cognos-pbi 0.9.0 instalado frente a 0.16.0 en el repo). Una corrección
 en el repo no tiene efecto hasta actualizar el plugin.
+
+## CAS-37 — Reglas escritas que nada hacía cumplir: el check de QUAL-003 miraba el framework, no cada regla
+**Estado:** destilada → cláusula «Comprobación ADR por ADR» de **CANON-QUAL-003** (2026-12-07).
+**Origen:** fase 2 (optimización) de una auditoría de rendimiento. Un plan aprobado por el usuario se
+recortó sin su permiso, y una regla escrita (fuente obligatoria en cada veredicto, ADR-008 de
+auditorias-bi) resultó no exigirla nada: el contrato pone «OBLIGATORIA» en la descripción del campo,
+pero su lista de obligatorios solo pide el veredicto. El usuario: «¿qué certeza tengo de que no se la
+vuelva a saltar si ya estaba escrita y se la saltó?».
+**Causa:** `chk_qual_003_candados` daba «conforme» si el framework tenía *algún* hook o validador. Con
+uno bastaba; nadie miraba regla por regla. Además, `reglas_declaradas()` toma por desviación declarada
+cualquier línea de `deviations.md` que nombre la regla, incluso «cumple QUAL-003».
+**Corrección:** cada ADR declara su candado y `candados_adr.py` lo comprueba (existe, cita el ADR, la
+prueba pasa). Id propio `CANON-QUAL-003/ADR`, que una mención suelta no silencia. Primera medición:
+auditorias-bi 41, pbi-stack 4, cognos-pbi 7, fabric-stack 2 — **54 de 54 sin declarar**.
+**Pendiente:** la mención que silencia en `reglas_declaradas()` afecta a las demás reglas.

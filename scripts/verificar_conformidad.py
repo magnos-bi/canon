@@ -25,6 +25,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from candados_adr import chk_qual_003_por_adr  # QUAL-003 ADR por ADR
+
 # ---------------------------------------------------------------- helpers
 
 def existe_alguno(raiz, *patrones):
@@ -287,6 +290,9 @@ CHECKS = [
     ("CANON-QUAL-002",   "patrones documentados", chk_qual_002_patrones),
     ("CANON-PROC-002",   "ADRs (paper trail)", chk_proc_002_adrs),
     ("CANON-QUAL-003",   "candados por máquina (hooks/gates)", chk_qual_003_candados),
+    # id propio: una mención suelta de QUAL-003 en deviations.md no puede silenciarlo; cada ADR
+    # declara su deuda en su propia línea **Candado:** ninguno — motivo
+    ("CANON-QUAL-003/ADR", "candado de cada ADR (qué lo hace cumplir)", chk_qual_003_por_adr),
     ("CANON-FORM-001",   "identidad sin ordinal", chk_form_001_ordinales),
     ("CANON-BEHAV-003",  "radio de daño: cada agente declara tools", chk_behav_003_tools),
     ("CANON-STRUCT-006", "sin campos ignorados en plugin (hooks/mcpServers/permissionMode)", chk_campos_ignorados_plugin),
