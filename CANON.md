@@ -619,7 +619,8 @@ al Canon le falta una regla o una condición.
      subagentes** (con `agent_type` en el input → enforcement por tipo de agente) y
      **aprietan pero nunca aflojan**, incluso en bypassPermissions.
 - **Comprobación ADR por ADR (v2.3, CAS-37):** cada ADR declara en su cabecera qué lo hace cumplir:
-  `**Candado:** <fichero>[::<prueba>], …` · `**Candado:** ninguno — <motivo>` (deuda a la vista) ·
+  `**Candado:** <fichero>[::<prueba>], …` (añadir `; falta — <qué no se intenta romper>` si solo cubre
+  una parte) · `**Candado:** ninguno — <motivo>` (deuda a la vista) ·
   `**Candado:** no aplica — <motivo>` (no es una regla). `canon/scripts/candados_adr.py` lo
   comprueba: el fichero existe, **nombra el ADR** (candado y ADR se citan mutuamente) y, con
   `--ejecutar`, la prueba pasa (una omitida no pasa; el framework dice cómo se lanza una prueba en

@@ -10,6 +10,7 @@ candado en una línea de cabecera y el script COMPRUEBA que ese candado existe y
 Línea que cada ADR lleva en su cabecera (una de las tres):
 
     **Candado:** pruebas/probar.py::nombre_de_la_prueba, scripts/hook_x.py
+    **Candado:** pruebas/probar.py::nombre; falta — <qué parte de la regla no se intenta romper>
     **Candado:** ninguno — <por qué no hay nada que lo compruebe todavía>
     **Candado:** no aplica — <por qué no es una regla: p. ej. registra una retirada>
 
@@ -23,6 +24,7 @@ Qué comprueba de cada elemento declarado (rutas relativas a la raíz del framew
 
 Estado de cada ADR:
   controlado   — todo lo declarado existe, nombra el ADR y (con --ejecutar) sus pruebas pasan
+  parcial      — como controlado, pero declara «; falta — …»: una parte de la regla no se intenta romper
   roto         — declara un candado que no existe, no nombra el ADR o cuya prueba falla
   papel        — declara «ninguno» con su motivo: deuda conocida, a la vista
   no_aplica    — declara «no aplica» con su motivo: no es una regla
@@ -134,6 +136,10 @@ def evaluar_adr(fm, adr_id, ruta, cfg, ejecutar):
                     candidatos=candidatos(fm, adr_id))
         return fila
     decl = m.group(1).strip()
+    falta = ""
+    mf = re.search(r";\s*falta\s*[—–:-]+\s*(.*)$", decl, re.I)
+    if mf:
+        falta, decl = mf.group(1).strip(), decl[:mf.start()].strip()
     s = RE_SIN_CANDADO.match(decl)
     if s:
         tipo, motivo = s.group(1).lower(), s.group(2).strip()
@@ -175,12 +181,14 @@ def evaluar_adr(fm, adr_id, ruta, cfg, ejecutar):
         fila.update(estado="sin_declarar", motivo="línea **Candado:** vacía", candidatos=candidatos(fm, adr_id))
     elif fallos:
         fila.update(estado="roto", motivo="; ".join(fallos))
+    elif falta:
+        fila.update(estado="parcial", motivo="falta: " + falta)
     else:
         fila.update(estado="controlado", motivo="comprobado" + ("" if ejecutar else " (pruebas sin ejecutar)"))
     return fila
 
 
-ORDEN = ("roto", "sin_declarar", "papel", "controlado", "no_aplica", "retirado")
+ORDEN = ("roto", "sin_declarar", "papel", "parcial", "controlado", "no_aplica", "retirado")
 
 
 def evaluar(fm, ejecutar=False):
@@ -193,7 +201,7 @@ def evaluar(fm, ejecutar=False):
 
 def resumen_texto(res):
     s = res["resumen"]
-    return (f"{res['total']} ADR: {s['controlado']} controlados · {s['roto']} rotos · {s['sin_declarar']} sin declarar · "
+    return (f"{res['total']} ADR: {s['controlado']} controlados · {s['parcial']} en parte · {s['roto']} rotos · {s['sin_declarar']} sin declarar · "
             f"{s['papel']} papel · {s['no_aplica']} no aplica · {s['retirado']} retirados")
 
 
@@ -222,7 +230,7 @@ def main():
     if "--json" in sys.argv:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     else:
-        nombres = {"controlado": "CONTROLADO", "roto": "ROTO", "sin_declarar": "SIN DECLARAR", "papel": "PAPEL",
+        nombres = {"controlado": "CONTROLADO", "parcial": "EN PARTE", "roto": "ROTO", "sin_declarar": "SIN DECLARAR", "papel": "PAPEL",
                    "no_aplica": "no aplica", "retirado": "retirado"}
         print(f"\n== ¿Qué hace cumplir cada ADR de {res['framework']}? ==")
         for estado in ORDEN:

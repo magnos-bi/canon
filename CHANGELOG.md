@@ -1,5 +1,6 @@
 # Changelog — canon
 ## 1.12.0 (2026-12-07) · doctrina 2.3
+- **Estado «en parte»:** `; falta — …` en la línea del candado declara qué parte de la regla no se intenta romper. Primer framework declarado: auditorias-bi (41 ADR: 4 bloqueadas del todo, 30 en parte, 5 sin nada que las impida, 2 no son reglas; 80 pruebas ejecutadas, ninguna rota).
 - **QUAL-003 se comprueba ADR por ADR (CAS-37).** Nuevo `scripts/candados_adr.py`: cada ADR declara `**Candado:**` (fichero/prueba, «ninguno — motivo» o «no aplica — motivo») y el script comprueba que existe, que cita el ADR y, con `--ejecutar`, que la prueba pasa. Conectado al Curador como `CANON-QUAL-003/ADR` (no se silencia desde deviations.md). Primera medición: 54/54 ADR sin declarar en auditorias-bi, pbi-stack, cognos-pbi y fabric-stack.
 ## 1.11.0 (2026-10-18)
 - **+CANON-BEHAV-004 (CAS-36): los candados se acotan al motor del caso.** Un hook aplica su doctrina solo a rutas de su motor (`.canon/caso.md`); sin caso, falla cerrado. Función común `core/scripts/motor_del_caso.py`.
