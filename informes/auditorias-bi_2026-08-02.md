@@ -1,6 +1,6 @@
 # Informe de conformidad — auditorias-bi · 2026-08-02
 
-**Framework auditado:** `C:\Users\PC\Documents\magnos-bi\auditorias-bi` (plugin `auditorias-bi` v0.1.0, rama `refactor/canon`)
+**Framework auditado:** `<raiz-del-ecosistema>/auditorias-bi` (plugin `auditorias-bi` v0.1.0, rama `refactor/canon`)
 **Base determinista:** `verificar_conformidad.py` (JSON: 10 conforme · 0 declaradas · 1 drift_silencioso · 0 info)
 **Canon:** v0.8
 
